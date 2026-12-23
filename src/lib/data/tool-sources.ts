@@ -445,11 +445,11 @@ const ENTRIES: ToolSourceEntry[] = [
       {
         name: 'Live derived rate (indicative)',
         description:
-          'Auto-updated from international XAU/XAG spot × USD/PKR (PKR/tola = spot × FX × 0.375 × 1.02 premium). Tracks the market but is NOT the official APGJSA announcement — confirm the sarafa rate before trading.',
+          'Auto-updated from international XAU/XAG spot × USD/PKR (gold per tola = spot × FX × 0.375 plus 2%; silver per tola = spot × FX × 0.375 plus Rs. 316). Tracks the market but is NOT the official APGJSA announcement — confirm the sarafa rate before trading.',
         notificationStatus: 'verified',
       },
     ],
-    ratesVerifiedOn: '2026-10-02',
+    ratesVerifiedOn: '2026-12-23',
     ratesStatus: 'verified',
     rateKeys: ['gold-24k-tola-live-derived', 'silver-tola-live-derived'],
     note: 'Gold/silver rates now refresh automatically from international spot prices (indicative). The official APGJSA sarafa announcement may differ slightly — confirm before trading.',
@@ -462,7 +462,7 @@ const ENTRIES: ToolSourceEntry[] = [
         description: 'Gold & silver rates for Nisab valuation',
       },
     ],
-    ratesVerifiedOn: '2026-10-02',
+    ratesVerifiedOn: '2026-12-23',
     ratesStatus: 'verified',
     rateKeys: ['gold-24k-tola-live-derived', 'silver-tola-live-derived', 'zakat-nisab-7.5-tola', 'zakat-nisab-52.5-tola'],
     note: 'Zakat 2.5% on net zakatable wealth; Nisab = 7.5 tola gold or 52.5 tola silver, valued at the current (auto-updated, indicative) bullion rates.',
