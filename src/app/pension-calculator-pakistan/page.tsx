@@ -1,4 +1,4 @@
-import { SITE_URL, canonicalUrl } from '../../lib/site';
+import { canonicalUrl, pageMetadata } from '../../lib/site';
 import React from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
@@ -6,12 +6,15 @@ import DynamicCalculator from '../../components/calculators/DynamicCalculator';
 import DataSource from '../../components/ui/DataSource';
 import ShareButtons from '../../components/ui/ShareButtons';
 import FAQSection from '../../components/ui/FAQSection';
+import commutationTable from '../../data/pension/commutation-table.json';
 import { BookOpen, ChevronRight, Home } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Pakistan Pension Calculator 2026 | Commutation & Monthly Gratuity',
-  description:
-    'Calculate Pakistan Civil Service Pension, Lump Sum Commutation (35%), Net Monthly Pension, and FGDC Defined Contribution VPS fund. Updated with Appendix I official purchase factor table.',
+  ...pageMetadata(
+    '/pension-calculator-pakistan',
+    'Pakistan Pension Calculator 2026 | Commutation & Monthly Gratuity',
+    'Calculate Pakistan Civil Service Pension, Lump Sum Commutation (35%), Net Monthly Pension, and FGDC Defined Contribution VPS fund. Updated with Appendix I official purchase factor table.'
+  ),
   keywords: [
     'Pakistan Pension Calculator',
     'Commutation Table Pakistan 2026',
@@ -19,10 +22,10 @@ export const metadata: Metadata = {
     'Punjab Pension Rules',
     'Monthly Pension Slip Pakistan',
   ],
-  alternates: {
-    canonical: '${SITE_URL}/pension-calculator-pakistan',
-  },
 };
+
+// Same table the calculator uses, so the page can never disagree with the result.
+const FACTOR_AGES = [50, 55, 60, 65];
 
 const PENSION_FAQS = [
   {
@@ -33,7 +36,7 @@ const PENSION_FAQS = [
   {
     question: 'How is the Commutation Lump Sum calculated?',
     answer:
-      'Employees can commute up to 35% (or 40% in older notifications) of their Gross Pension. The lump sum formula is: Commuted Amount × 12 × Age Purchase Factor (e.g. 8.48 for Age 60, 10.40 for Age 55).',
+      'Employees can commute up to 35% (or 40% in older notifications) of their Gross Pension. The lump sum formula is: Commuted Amount × 12 × Age Purchase Factor (e.g. 12.3719 when the age at next birthday is 60, and 15.1478 at 55).',
   },
   {
     question: 'What is the minimum pension floor in Pakistan?',
@@ -47,7 +50,7 @@ export default function PensionCalculatorPakistanPage() {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: 'Pakistan Pension Calculator',
-    url: '${SITE_URL}/pension-calculator-pakistan',
+    url: canonicalUrl('/pension-calculator-pakistan'),
     applicationCategory: 'FinanceApplication',
     operatingSystem: 'All',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'PKR' },
@@ -110,22 +113,14 @@ export default function PensionCalculatorPakistanPage() {
                 The commutation factor is determined strictly by the retiree&apos;s age on the next birthday following the date of retirement:
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs text-slate-600 dark:text-slate-300 pt-1">
-                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-center font-mono">
-                  <div className="text-slate-400 text-[10px]">Age 50</div>
-                  <div className="font-bold text-slate-900 dark:text-white text-sm">12.3516</div>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-center font-mono">
-                  <div className="text-slate-400 text-[10px]">Age 55</div>
-                  <div className="font-bold text-slate-900 dark:text-white text-sm">10.3956</div>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-center font-mono">
-                  <div className="text-slate-400 text-[10px]">Age 60 (Superannuation)</div>
-                  <div className="font-bold text-emerald-700 dark:text-emerald-400 text-sm">8.4874</div>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-center font-mono">
-                  <div className="text-slate-400 text-[10px]">Age 65</div>
-                  <div className="font-bold text-slate-900 dark:text-white text-sm">7.2208</div>
-                </div>
+                {FACTOR_AGES.map((age) => (
+                  <div key={age} className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-center font-mono">
+                    <div className="text-slate-500 text-[10px]">Age {age}</div>
+                    <div className="font-bold text-slate-900 dark:text-white text-sm">
+                      {commutationTable.find((row) => row.age === age)?.factor.toFixed(4)}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 

@@ -1,4 +1,4 @@
-import { SITE_URL, canonicalUrl } from '../../lib/site';
+import { canonicalUrl, pageMetadata } from '../../lib/site';
 import React from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
@@ -9,9 +9,11 @@ import FAQSection from '../../components/ui/FAQSection';
 import { BookOpen, ChevronRight, Home, Coins } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Gold Rate Calculator Pakistan 2026 | 24K, 22K, 21K, 18K per Tola & Gram',
-  description:
-    'Calculate Gold Jewelry price in Pakistan for 24 Karat, 22 Karat, 21 Karat, and 18 Karat across Tola, Gram, Masha, and Ratti weights. Includes making charges and Zakat Nisab threshold.',
+  ...pageMetadata(
+    '/gold-rate-calculator-pakistan',
+    'Gold Rate Calculator Pakistan 2026 | 24K, 22K, 21K, 18K per Tola & Gram',
+    'Calculate Gold Jewelry price in Pakistan for 24 Karat, 22 Karat, 21 Karat, and 18 Karat across Tola, Gram, Masha, and Ratti weights. Includes making charges and Zakat Nisab threshold.'
+  ),
   keywords: [
     'Gold Rate Calculator Pakistan',
     '24K Gold Price per Tola',
@@ -19,9 +21,6 @@ export const metadata: Metadata = {
     'Gold Zakat Calculator Pakistan',
     'Tola to Gram Gold Converter',
   ],
-  alternates: {
-    canonical: '${SITE_URL}/gold-rate-calculator-pakistan',
-  },
 };
 
 const GOLD_FAQS = [
@@ -47,7 +46,7 @@ export default function GoldRateCalculatorPakistanPage() {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: 'Gold Rate Calculator Pakistan',
-    url: '${SITE_URL}/gold-rate-calculator-pakistan',
+    url: canonicalUrl('/gold-rate-calculator-pakistan'),
     applicationCategory: 'FinanceApplication',
     operatingSystem: 'All',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'PKR' },
@@ -92,7 +91,7 @@ export default function GoldRateCalculatorPakistanPage() {
           </p>
         </div>
 
-        <DynamicCalculator slug="gold-rate-calculator" />
+        <DynamicCalculator slug="gold-price-calculator" />
 
         <DataSource toolId="gold-price-calculator" />
 

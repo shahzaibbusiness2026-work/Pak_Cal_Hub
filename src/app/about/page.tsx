@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '../../lib/site';
 import Link from 'next/link';
 
-export const metadata: Metadata = {
-  title: 'About Pak Calc Hub | Pakistan Calculator Hub',
-  description: 'Pak Calc Hub builds free, official-source calculators for Pakistan: government salary, FBR tax, electricity, pension, admissions and more.',
-};
+export const metadata: Metadata = pageMetadata(
+  '/about',
+  'About Us',
+  'Pak Calc Hub builds free, official-source calculators for Pakistan: government salary, FBR tax, electricity, pension, admissions and more.'
+);
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +15,7 @@ export default async function AboutPage() {
   const settingsRaw = await getSiteSettings();
   const customAbout = typeof settingsRaw.about_content === 'string' ? settingsRaw.about_content.trim() : '';
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">About Pak Calc Hub</h1>
       {customAbout ? (
         <div className="mt-8 space-y-4 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
@@ -29,6 +31,6 @@ export default async function AboutPage() {
         <section><h2 className="text-base font-bold text-slate-900 dark:text-white">Corrections</h2><p className="mt-2">Rates change every budget. If a number here disagrees with an official notification, send us the notification through the Contact page — corrections with a source are fixed first.</p></section>
       </div>
       )}
-    </main>
+    </div>
   );
 }

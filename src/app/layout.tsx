@@ -38,7 +38,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_FULL_NAME} (${SITE_NAME}) | 53 Free Pakistan Calculators 2026`,
+    default: `${SITE_FULL_NAME} (${SITE_NAME}) | Free Pakistan Calculators 2026`,
     template: `%s | ${SITE_NAME}`,
   },
   description:
@@ -61,21 +61,18 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: SITE_FULL_NAME,
-    title: `${SITE_FULL_NAME} (${SITE_NAME}) | 53 Free Pakistan Calculators 2026`,
+    title: `${SITE_FULL_NAME} (${SITE_NAME}) | Free Pakistan Calculators 2026`,
     description:
       'Free, accurate Pakistan calculators: RBPS-2026 Government Salary, FBR Income Tax 2026-27, NEPRA Electricity Bills, Solar, Zakat, Pension & more. Updated October 2026.',
-    url: SITE_URL,
     locale: 'en_PK',
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${SITE_FULL_NAME} | 53 Free Pakistan Calculators 2026`,
+    title: `${SITE_FULL_NAME} | Free Pakistan Calculators 2026`,
     description:
       'Free, accurate Pakistan calculators: RBPS-2026 Salary, FBR Tax, Electricity Bills, Solar, Zakat, Pension & more.',
   },
-  alternates: {
-    canonical: SITE_URL,
-  },
+  // No canonical here: child pages would inherit it and point at the homepage.
 };
 
 export default async function RootLayout({

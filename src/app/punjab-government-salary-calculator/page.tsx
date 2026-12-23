@@ -1,4 +1,4 @@
-import { SITE_URL, canonicalUrl } from '../../lib/site';
+import { canonicalUrl, pageMetadata } from '../../lib/site';
 import React from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
@@ -9,18 +9,17 @@ import FAQSection from '../../components/ui/FAQSection';
 import { BookOpen, ChevronRight, Home } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Punjab Government Salary Calculator 2026-27 | Special Allowance & DRA',
-  description:
-    'Calculate Punjab Government Employee Salary for 2026-27. Supports Punjab Special Allowance (DRA 25%/15%), BPS Grade 1-22 pay stages, Lahore/Rawalpindi big city HRA, and GP Fund.',
+  ...pageMetadata(
+    '/punjab-government-salary-calculator',
+    'Punjab Government Salary Calculator 2026-27 | Special Allowance & DRA',
+    'Calculate Punjab Government Employee Salary for 2026-27. Supports Punjab Special Allowance (DRA 25%/15%), BPS Grade 1-22 pay stages, Lahore/Rawalpindi big city HRA, and GP Fund.'
+  ),
   keywords: [
     'Punjab Government Salary Calculator 2026',
     'Punjab Special Allowance 2026',
     'Lahore Govt Employee Pay Slip',
     'Punjab BPS Salary Scale 2026-27',
   ],
-  alternates: {
-    canonical: '${SITE_URL}/punjab-government-salary-calculator',
-  },
 };
 
 const PUNJAB_FAQS = [
@@ -41,7 +40,7 @@ export default function PunjabGovernmentSalaryCalculatorPage() {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: 'Punjab Government Salary Calculator',
-    url: '${SITE_URL}/punjab-government-salary-calculator',
+    url: canonicalUrl('/punjab-government-salary-calculator'),
     applicationCategory: 'FinanceApplication',
     operatingSystem: 'All',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'PKR' },

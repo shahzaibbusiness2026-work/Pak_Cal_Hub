@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '../../lib/site';
 
-export const metadata: Metadata = {
-  title: 'Privacy Policy | Pak Calc Hub',
-  description: 'How Pak Calc Hub handles your data: calculators run in your browser, what analytics we use, and your choices.',
-};
+export const metadata: Metadata = pageMetadata(
+  '/privacy-policy',
+  'Privacy Policy',
+  'How Pak Calc Hub handles your data: calculators run in your browser, what analytics we use, and your choices.'
+);
 
 export default function PrivacyPolicyPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">Privacy Policy</h1>
       <p className="mt-2 text-sm text-slate-500">Last updated: 9 October 2026</p>
       <div className="mt-8 space-y-6 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
@@ -17,6 +19,6 @@ export default function PrivacyPolicyPage() {
         <section><h2 className="text-base font-bold text-slate-900 dark:text-white">Third parties</h2><p className="mt-2">Some checker tools link you to official portals (FBR, PTA, NEPRA/DISCOs, provincial Excise departments, NADRA). Once you leave our site, that authority&apos;s own privacy policy applies. We never sell personal data.</p></section>
         <section><h2 className="text-base font-bold text-slate-900 dark:text-white">Your choices & contact</h2><p className="mt-2">Because we do not store calculator inputs, there is nothing to delete on our side. For any privacy question, use the Contact page. If this policy changes, the new version will be posted here with a new date.</p></section>
       </div>
-    </main>
+    </div>
   );
 }

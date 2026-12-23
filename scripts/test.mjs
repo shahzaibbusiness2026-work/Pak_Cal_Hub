@@ -12,6 +12,7 @@ const suites = [
   'government-accuracy',
   'remittance',
   'overseas',
+  'seo',
 ];
 for (const suite of suites) {
   const result = spawnSync(process.execPath, ['--import', 'tsx', `src/tests/${suite}.test.ts`], { stdio: 'inherit' });

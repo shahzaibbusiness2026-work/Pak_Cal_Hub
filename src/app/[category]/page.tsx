@@ -29,7 +29,7 @@ export async function generateMetadata({ params: pendingParams }: CategoryPagePr
 
   const url = canonicalUrl(`/${category.slug}`);
   return {
-    title: `${category.name} Calculators | ${SITE_NAME}`,
+    title: `${category.name} Calculators`,
     description: category.description,
     alternates: { canonical: url },
     openGraph: {

@@ -152,10 +152,11 @@ const ENTRIES: ToolSourceEntry[] = [
     sources: [
       {
         ...A.financeDiv,
+        url: 'https://www.finance.gov.pk/circulars/REVISION_OF_BASIC_PAY_SCALES_2026.pdf',
         description: 'Revised Basic Pay Scales, ad-hoc relief allowances, HRA & conveyance schedules',
-        notificationRef: 'RBPS-2022 (Finance Division OM dated 01-07-2022)',
+        notificationRef: 'RBPS-2026 (Finance Division OM F.1(2)IMP/2026 dated 21-07-2026)',
         notificationStatus: 'verified',
-        effectiveDate: '1st July 2022',
+        effectiveDate: '1st July 2026',
       },
       { ...A.fdPunjab, description: 'Punjab provincial allowances (Special Allowance / DRA)' },
       { ...A.fdSindh, description: 'Sindh differential allowance', notificationStatus: 'verify' },
@@ -165,7 +166,7 @@ const ENTRIES: ToolSourceEntry[] = [
     ratesVerifiedOn: V,
     ratesStatus: 'verify',
     rateKeys: ['rbps-2022', 'rbps-2026', 'adhoc-relief-2022-2026', 'hra-frozen-schedule', 'dra-2026', 'gp-fund-slabs', 'benevolent-fund', 'group-insurance'],
-    note: 'Payroll estimate. Federal RBPS-2026 basic pay and selected notifications have been checked; frozen allowances require individual payroll amounts. Income tax is annualised or entered. Provincial/historical deductions and special allowances remain provisional. See the 11 November government accuracy review.',
+    note: 'Payroll estimate. Federal RBPS-2026 basic pay and selected notifications have been checked; frozen allowances require individual payroll amounts. Income tax is annualised or entered. Provincial/historical deductions and special allowances remain provisional.',
   },
   {
     toolId: 'basic-pay-calculator',
@@ -551,7 +552,7 @@ for (const [toolId, source, note] of additionalSources) {
 const reviewedSources: Record<string, Partial<ToolSourceEntry>> = {
   'fuel-cost-calculator': {
     ratesVerifiedOn: '2026-11-05',
-    sources: [{ name: 'Pakistan State Oil published fuel prices', url: 'https://www.psopk.com/en/fuels/fuel-prices', effectiveDate: '5 November 2026', description: 'Petrol Rs 362/L; diesel Rs 387.81/L. Live aggregator quotes are indicative.' }],
+    sources: [{ name: 'Pakistan State Oil published fuel prices', url: 'https://www.psopk.com/en/fuels/fuel-prices', description: 'Official pump prices, now revised daily. The live rate in the calculator comes from an aggregator that republishes OGRA prices.' }],
   },
   'pension-calculator': {
     ratesVerifiedOn: '2026-11-05',

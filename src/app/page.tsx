@@ -29,14 +29,16 @@ import { getSiteSettings } from '../lib/cms/settings';
 import { parseToolOverrides, applyToolOverride, isToolDisabled, parseCategoryOverrides } from '../lib/cms/overrides';
 import HeroSearch from '../components/ui/HeroSearch';
 import ArticlesSection from '../components/ui/ArticlesSection';
-import NewsletterSection from '../components/ui/NewsletterSection';
+import { listPosts } from '../lib/cms/posts';
 import { CategoryIcon } from '../components/ui/categoryIcons';
 import { SITE_URL, SITE_NAME, SITE_FULL_NAME, canonicalUrl } from '../lib/site';
 
+export const revalidate = 300; // pick up newly published guides
+
 export const metadata: Metadata = {
-  title: `${SITE_FULL_NAME} (${SITE_NAME}) | ${ALL_CALCULATORS.length} Free Pakistan Calculators 2026`,
+  title: { absolute: `Pakistan Calculators: Salary, Tax, Bills & Zakat | ${SITE_NAME}` },
   description:
-    'Pakistan\'s free calculator hub: RBPS-2026 Government Salary, FBR Income Tax 2026-27, Electricity Bills, Pension, GP Fund, Zakat, Solar, Gold Rates & more. Accurate, official-source linked, updated October 2026.',
+    'Free Pakistan calculators for income tax, BPS salary, pension, electricity bills, MDCAT aggregate, zakat and land area, with sources and dates shown.',
   alternates: { canonical: canonicalUrl('/') },
   openGraph: {
     type: 'website',
@@ -55,6 +57,7 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const settingsRaw = await getSiteSettings();
+  const { posts } = await listPosts({ status: 'published', limit: 6 });
   const toolOverrides = parseToolOverrides(settingsRaw);
   const categoryOverrides = parseCategoryOverrides(settingsRaw);
   const heroTitle = (settingsRaw.hero_title || 'Pakistan Calculator').toString();
@@ -106,7 +109,7 @@ export default async function HomePage() {
     { title: 'Electricity Bill', subtitle: 'WAPDA & K-Electric Units', href: '/electricity/electricity-bill-calculator', badge: 'NEPRA 2026', color: 'amber' },
     { title: 'Solar System ROI', subtitle: 'Net Billing & Payback', href: '/electricity/solar-system-calculator', badge: 'Rs 10.20 Buyback', color: 'amber' },
     { title: 'Marla to Sq. Ft.', subtitle: '272.25 & 225 LDA Standard', href: '/property/property-area-converter', badge: 'Revenue Board', color: 'blue' },
-    { title: 'MDCAT Aggregate', subtitle: '50-40-10 PM&DC Formula', href: '/education/university-merit-calculator', badge: 'PM&DC 2026', color: 'purple' },
+    { title: 'MDCAT Aggregate', subtitle: '50-40-10 PM&DC Formula', href: '/education/mdcat-aggregate-calculator', badge: 'PM&DC 2026', color: 'purple' },
     { title: 'Zakat & Nisab', subtitle: '2.5% on Gold, Silver & Cash', href: '/islamic/zakat-calculator', badge: 'Sarafa Nisab', color: 'emerald' },
     { title: 'Vehicle Token Tax', subtitle: 'Annual Challan & Sec 234', href: '/vehicles/token-tax-calculator', badge: 'Punjab / ICT', color: 'teal' },
   ];
@@ -153,7 +156,7 @@ export default async function HomePage() {
               { label: 'Top Tools', href: '#quick-launch' },
               { label: 'New & Trending', href: '#daily-demand' },
               { label: `All ${CATEGORIES_DATA.length} Categories`, href: '#categories' },
-              { label: 'Guides & Blog', href: '/blog' },
+              ...(posts.length > 0 ? [{ label: 'Guides & Blog', href: '/blog' }] : []),
             ].map((tag) => (
               <Link
                 key={tag.label}
@@ -288,13 +291,13 @@ export default async function HomePage() {
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-semibold text-emerald-300">
               <ShieldCheck className="h-4 w-4" />
-              <span>Pakistani Verified Calculations</span>
+              <span>Source-Linked Calculations</span>
             </div>
             <h2 className="mt-4 text-xl sm:text-3xl font-extrabold tracking-tight">
-              Engineered to Official Pakistan Government & Financial Standards
+              Built From Official Pakistan Notifications
             </h2>
             <p className="mt-3 text-xs sm:text-base text-slate-300 leading-relaxed">
-              Every single formula on Pak Calc Hub is modeled against official notifications, gazettes, and standards:
+              Our calculators are built from published notifications and schedules. Tools with provisional figures say so on the page:
             </p>
 
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-slate-200">
@@ -327,11 +330,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 5. Latest Articles & Blogs Section */}
-      <ArticlesSection />
-
-      {/* 6. Interactive Newsletter Section */}
-      <NewsletterSection />
+      {/* 5. Latest published guides (hidden until the first post is live) */}
+      <ArticlesSection posts={posts} />
     </div>
   );
 }

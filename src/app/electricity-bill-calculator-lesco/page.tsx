@@ -1,4 +1,4 @@
-import { SITE_URL, canonicalUrl } from '../../lib/site';
+import { canonicalUrl, pageMetadata } from '../../lib/site';
 import React from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
@@ -28,9 +28,11 @@ function buildSlabRows() {
 }
 
 export const metadata: Metadata = {
-  title: 'LESCO Electricity Bill Calculator 2026 | NEPRA Unit Rates & Taxes',
-  description:
-    'Calculate your LESCO, IESCO, MEPCO, FESCO, GEPCO, and K-Electric monthly domestic electricity bill online. Accurate NEPRA base slabs, FPA, GST, and PTV fee calculator.',
+  ...pageMetadata(
+    '/electricity-bill-calculator-lesco',
+    'LESCO Electricity Bill Calculator 2026 | NEPRA Unit Rates & Taxes',
+    'Calculate your LESCO, IESCO, MEPCO, FESCO, GEPCO, and K-Electric monthly domestic electricity bill online. Accurate NEPRA base slabs, FPA, GST, and PTV fee calculator.'
+  ),
   keywords: [
     'LESCO Bill Calculator 2026',
     'Electricity Bill Calculator Pakistan',
@@ -38,9 +40,6 @@ export const metadata: Metadata = {
     'Protected vs Unprotected Electricity Units',
     'IESCO MEPCO Bill Estimator',
   ],
-  alternates: {
-    canonical: '${SITE_URL}/electricity-bill-calculator-lesco',
-  },
 };
 
 const ELECTRICITY_FAQS = [
@@ -66,7 +65,7 @@ export default function ElectricityBillCalculatorLescoPage() {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: 'LESCO Electricity Bill Calculator',
-    url: '${SITE_URL}/electricity-bill-calculator-lesco',
+    url: canonicalUrl('/electricity-bill-calculator-lesco'),
     applicationCategory: 'UtilityApplication',
     operatingSystem: 'All',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'PKR' },
@@ -171,9 +170,6 @@ export default function ElectricityBillCalculatorLescoPage() {
                 </Link>
                 <Link href="/electricity/appliance-electricity-cost-calculator" className="block p-2.5 rounded-xl border border-slate-100 hover:border-emerald-600/40 hover:bg-slate-50 text-xs font-bold text-slate-900 dark:border-slate-800 dark:text-white">
                   AC & Refrigerator Power Calculator
-                </Link>
-                <Link href="/electricity/solar-system-calculator" className="block p-2.5 rounded-xl border border-slate-100 hover:border-emerald-600/40 hover:bg-slate-50 text-xs font-bold text-slate-900 dark:border-slate-800 dark:text-white">
-                  UPS Backup Time & Battery Sizing
                 </Link>
               </div>
             </div>

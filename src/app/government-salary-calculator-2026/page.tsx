@@ -1,4 +1,4 @@
-import { SITE_URL, canonicalUrl } from '../../lib/site';
+import { canonicalUrl, pageMetadata } from '../../lib/site';
 import React from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
@@ -9,9 +9,11 @@ import FAQSection from '../../components/ui/FAQSection';
 import { ShieldCheck, Calendar, BookOpen, CheckCircle2, ChevronRight, Home } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Pakistan Government Salary Calculator 2026-27 | RBPS-2026 Pay Scale',
-  description:
-    'Calculate Federal & Provincial Government Employee Salary for 2026-27 (RBPS-2026). Accurately compute Basic Pay, 7% Adhoc Relief, House Rent, Conveyance, Medical, and GP Fund deductions.',
+  ...pageMetadata(
+    '/government-salary-calculator-2026',
+    'Pakistan Government Salary Calculator 2026-27 | RBPS-2026 Pay Scale',
+    'Calculate Federal & Provincial Government Employee Salary for 2026-27 (RBPS-2026). Accurately compute Basic Pay, 7% Adhoc Relief, House Rent, Conveyance, Medical, and GP Fund deductions.'
+  ),
   keywords: [
     'Government Salary Calculator 2026',
     'RBPS 2026 Pay Scale Pakistan',
@@ -19,16 +21,13 @@ export const metadata: Metadata = {
     'Adhoc Relief Allowance 2026',
     'BPS Salary Slip Calculator',
   ],
-  alternates: {
-    canonical: '${SITE_URL}/government-salary-calculator-2026',
-  },
 };
 
 const SALARY_FAQS = [
   {
     question: 'How is the 2026-27 Government Salary calculated in Pakistan?',
     answer:
-      'The 2026-27 salary uses the Revised Basic Pay Scales 2026 (RBPS-2026, notified 21-07-2026, effective 01-07-2026 — with 15% ARA-2022 and 10% ARA-2025 merged into basic pay), plus station-specific frozen House Rent Allowance, Conveyance Allowance (revised +50%), Medical Allowance (15% of basic for officers), 7% Ad-hoc Relief Allowance 2026 and 15% Disparity Reduction Allowance 2026, minus GP Fund slab subscription, Benevolent Fund (max Rs. 155) and Group Insurance.',
+      'The 2026-27 salary uses the Revised Basic Pay Scales 2026 (RBPS-2026, notified 21-07-2026, effective 01-07-2026 — with 15% ARA-2022 and 10% ARA-2025 merged into basic pay), plus station-specific frozen House Rent Allowance, Conveyance Allowance (revised +50%), frozen Medical Allowance (not a percentage of current basic pay), 7% Ad-hoc Relief Allowance 2026 and 15% Disparity Reduction Allowance 2026, minus GP Fund slab subscription, Benevolent Fund (max Rs. 155) and Group Insurance.',
   },
   {
     question: 'What is the difference between Big City and Other Station House Rent?',
@@ -38,7 +37,7 @@ const SALARY_FAQS = [
   {
     question: 'How much GP Fund is deducted from BPS employees?',
     answer:
-      'GP Fund is a fixed monthly slab by BPS (Finance Division OM dated 18-08-2005) — not a percentage. For example, BPS-17 subscribes Rs. 1,000/month and BPS-22 Rs. 2,410/month. These are minimum rates; subscribers may elect a higher subscription.',
+      'GP Fund is a fixed monthly slab by BPS (Finance Division OM dated 13-08-2026) — not a percentage. For example, BPS-17 subscribes Rs. 7,619/month and BPS-22 Rs. 17,605/month. These are minimum rates; subscribers may elect a higher subscription.',
   },
 ];
 
@@ -47,7 +46,7 @@ export default function GovernmentSalaryCalculator2026Page() {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: 'Pakistan Government Salary Calculator 2026',
-    url: '${SITE_URL}/government-salary-calculator-2026',
+    url: canonicalUrl('/government-salary-calculator-2026'),
     applicationCategory: 'FinanceApplication',
     operatingSystem: 'All',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'PKR' },
