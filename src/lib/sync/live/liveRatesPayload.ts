@@ -43,8 +43,8 @@ export const LIVE_RATES_FALLBACKS: Record<
 > = {
   petrol: 362.00,
   diesel: 387.81,
-  gold24kTola: 435636,
-  silverTola: 5763,
+  gold24kTola: 381636,
+  silverTola: 4605,
   usdPkr: 276.7040,
 };
 
@@ -53,7 +53,7 @@ export function buildLiveRatesResponse(rates: MarketRateRecord[], overlay?: Live
   const byKey = new Map(rates.map((r) => [r.key, r]));
   const pick = (key: string, fallback: number): { value: number; source: string; at: string } => {
     const r = byKey.get(key);
-    const fallbackDates: Record<string, string> = { petrol: '2026-11-05', diesel: '2026-11-05', gold_24k_tola: '2026-11-05', silver_tola: '2026-11-05', usd_pkr: '2026-11-04' };
+    const fallbackDates: Record<string, string> = { petrol: '2026-11-05', diesel: '2026-11-05', gold_24k_tola: '2026-12-22', silver_tola: '2026-12-22', usd_pkr: '2026-11-04' };
     const candidateDate = r?.verifiedAt || r?.updatedAt || fallbackDates[key];
     const at = candidateDate && Number.isFinite(new Date(candidateDate).getTime()) ? new Date(candidateDate).toISOString() : new Date(0).toISOString();
     return {

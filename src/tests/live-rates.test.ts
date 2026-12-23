@@ -10,7 +10,7 @@
 
 import { fetchLiveFuel } from '../lib/sync/live/fuelLive';
 import { fetchLiveFx } from '../lib/sync/live/fxLive';
-import { fetchLiveMetals, tolaFromSpot } from '../lib/sync/live/metalLive';
+import { fetchLiveMetals, recentBaseline, tolaFromSpot } from '../lib/sync/live/metalLive';
 import { buildLiveRatesResponse } from '../lib/sync/live/liveRatesPayload';
 import { LiveFetchError } from '../lib/sync/live/http';
 
@@ -130,10 +130,24 @@ async function runLiveRatesTests() {
   const noBaseline = await fetchLiveMetals(undefined, undefined, metalMock);
   assert(noBaseline.goldTola === Math.round(tolaFromSpot(4141.8, 276.82)), 'metalLive works with no stored baseline (guard skipped)');
 
+  // ── 10b. An old baseline must not lock out live prices (gold stuck from 5 Nov to 23 Dec 2026) ──
+  const now = new Date('2026-12-23T06:00:00Z');
+  const stale = { value: 435636, verifiedAt: new Date('2026-11-05') };
+  assert(recentBaseline(stale, now) === undefined, 'a seven-week-old baseline is ignored');
+  assert(recentBaseline({ value: 387536, verifiedAt: new Date('2026-12-21') }, now) === 387536, 'a recent baseline still guards against spikes');
+  assert(recentBaseline(undefined, now) === undefined, 'no stored rate means no baseline');
+  const decemberMock = async (url: string) => {
+    if (url.includes('XAU')) return { price: 3593.09, updatedAt: now.toISOString() };
+    if (url.includes('XAG')) return { price: 41.054, updatedAt: now.toISOString() };
+    return { rates: { PKR: 276.525653 }, time_last_update_utc: now.toUTCString() };
+  };
+  const december = await fetchLiveMetals(recentBaseline(stale, now), undefined, decemberMock, now);
+  assert(Math.abs(december.goldTola - 381636) / 381636 < 0.01, 'live gold is within 1% of the APGJSA rate for 22 Dec 2026');
+
   // ── 11. /api/rates/live fallback shape ─────────────────────────────────────
   const fallback = buildLiveRatesResponse([]);
   assert(
-    fallback.petrol === 362 && fallback.diesel === 387.81 && fallback.gold24kTola === 435636 && fallback.silverTola === 5763 && fallback.usdPkr === 276.704,
+    fallback.petrol === 362 && fallback.diesel === 387.81 && fallback.gold24kTola === 381636 && fallback.silverTola === 4605 && fallback.usdPkr === 276.704,
     'live endpoint fallback serves hardcoded constants'
   );
   assert(fallback.live === false, 'live endpoint fallback reports live=false');

@@ -39,12 +39,30 @@ const XAG_MIN = 20;
 const XAG_MAX = 200;
 const USD_PKR_MIN = 200;
 const USD_PKR_MAX = 350;
-const GOLD_TOLA_MIN = 300_000;
-const GOLD_TOLA_MAX = 600_000;
-const SILVER_TOLA_MIN = 4_000;
-const SILVER_TOLA_MAX = 10_000;
+// Wide enough for real market moves; these only catch broken feeds.
+const GOLD_TOLA_MIN = 180_000;
+const GOLD_TOLA_MAX = 1_000_000;
+const SILVER_TOLA_MIN = 1_800;
+const SILVER_TOLA_MAX = 25_000;
 /** Reject a derived rate that jumps more than this vs the stored DB value (flash-crash guard). */
 const MAX_JUMP_PCT = 12;
+/** A baseline older than this says nothing about a sudden jump, so it is not used. */
+const BASELINE_MAX_AGE_DAYS = 7;
+
+/**
+ * The stored value for the jump guard, or undefined when it is too old.
+ * Without this, one slow 12% market move locks out live prices for good,
+ * because the rejected price can never replace the old baseline.
+ */
+export function recentBaseline(
+  rate: { value: number; verifiedAt?: Date | null; updatedAt?: Date | null } | null | undefined,
+  now = new Date()
+): number | undefined {
+  const date = rate?.verifiedAt ?? rate?.updatedAt;
+  if (!rate || !date) return undefined;
+  const age = now.getTime() - new Date(date).getTime();
+  return age <= BASELINE_MAX_AGE_DAYS * 86400000 ? rate.value : undefined;
+}
 
 interface SpotResponse {
   price?: number;
