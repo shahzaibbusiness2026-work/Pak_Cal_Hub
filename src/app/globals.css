@@ -92,7 +92,7 @@
   .tnum { font-variant-numeric: tabular-nums lining-nums; }
 }
 
-.print-brand { display: none; }
+.print-brand, .print-details, .print-footer { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -103,22 +103,69 @@
   }
 }
 
-/* A printed calculator shows only the brand line and the result. */
+/* A printed calculator is a one-page receipt: brand line, title, what was
+   entered, the result and the working. Sizes are in pt so phones and desktops
+   print alike, and everything is black on white, even from dark mode. */
 @media print {
-  @page { margin: 14mm; }
-  body { background: #fff !important; color: #000 !important; }
-  header, footer, nav, .print-hide { display: none !important; }
-  main { padding: 0 !important; }
-  .print-area { position: static !important; width: 100% !important; }
-  .slip-tear::before, .slip-tear::after { display: none; }
+  @page { size: auto; margin: 10mm; }
+  html, body { background: #fff !important; min-height: 0 !important; font-size: 10pt; line-height: 1.35; }
+  header, footer, nav, .print-hide, a[href='#main'], .slip-tear { display: none !important; }
+  main .wrap { max-width: none; padding: 0 !important; }
+  main .space-y-8 > * { margin: 0 !important; }
+  main .grid { display: block; }
+  [role='note'] { display: none; }
+
+  .print-area { position: static !important; display: block !important; }
+  .print-area, .print-area * { color: #000 !important; background: transparent !important; box-shadow: none !important; }
+  .print-area > * { margin: 0 0 8pt !important; }
+  .print-area > .print-hide { display: none !important; }
+  .print-area h3 { font-size: 11pt !important; padding: 0 0 2pt !important; margin: 0 !important; border: 0 !important; }
+  .print-area .card-surface { border: 0; }
+
   .print-brand {
     display: flex !important;
     align-items: baseline;
     justify-content: space-between;
-    gap: 16px;
-    border-bottom: 2px solid #01411c;
-    padding-bottom: 10px;
-    margin-bottom: 18px;
+    border-bottom: 1.5pt solid #000;
+    gap: 12pt;
+    padding-bottom: 4pt;
+    font-size: 9pt;
   }
-  a { text-decoration: none !important; color: inherit !important; }
+  .print-brand strong { font-family: var(--font-display); font-size: 16pt; line-height: 1.1; }
+
+  .print-details { display: block !important; }
+  .print-details dl { columns: 2; column-gap: 18pt; margin: 0; font-size: 8.5pt; }
+  .print-details dl > div { break-inside: avoid; display: flex; justify-content: space-between; gap: 8pt; padding: 1.5pt 0; border-bottom: 0.5pt solid #bbb; }
+  .print-details dt { max-width: 55%; }
+  .print-details dd { margin: 0; text-align: right; font-weight: 600; }
+
+  .print-result { border: 1.5pt solid #000 !important; border-radius: 6pt !important; }
+  .print-result > div:first-child { padding: 6pt 10pt !important; }
+  .print-result > div:first-child p { margin: 0 !important; font-size: 9.5pt; line-height: 1.3; }
+  .print-result > div:first-child p:nth-child(2) { font-size: 22pt !important; line-height: 1.15; }
+  .print-result dl { columns: 2; column-gap: 18pt; margin: 0; padding: 4pt 10pt !important; border-top: 1pt dashed #000; }
+  .print-result dl > div { break-inside: avoid; padding: 1.5pt 0 !important; border: 0 !important; font-size: 9pt; }
+  .print-result dl dt, .print-result dl dd { font-size: 9pt; }
+
+  .print-rows { padding: 0 !important; font-size: 9pt; }
+  .print-rows > div { padding: 2pt 0 !important; break-inside: avoid; }
+  .print-rows span { font-size: 7.5pt !important; }
+
+  .print-schedule > div { overflow: visible !important; padding: 0 !important; }
+  .print-schedule .data-table { font-size: 8.5pt; white-space: normal; }
+  .print-schedule .data-table th, .print-schedule .data-table td { padding: 1.2pt 6pt 1.2pt 0; }
+
+  .print-notes, .print-notes li { font-size: 7.5pt !important; line-height: 1.3 !important; }
+  .print-notes ul { padding-left: 12pt; }
+  .print-notes li { margin: 0 !important; }
+  .print-notes li:nth-child(n + 6) { display: none; } /* the full list stays on the page */
+
+  .print-footer { display: block !important; border-top: 0.5pt solid #000; padding-top: 4pt; font-size: 8pt; }
+
+  .print-dense .print-rows { columns: 2; column-gap: 18pt; font-size: 8pt; }
+  .print-dense .print-rows > div { padding: 1.2pt 0 !important; }
+  .print-tight .print-schedule .data-table { font-size: 7.5pt; line-height: 1.2; }
+  .print-tight .print-schedule .data-table td { padding-top: 0.6pt; padding-bottom: 0.6pt; }
+
+  a { text-decoration: none !important; }
 }
