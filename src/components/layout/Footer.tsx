@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { CATEGORIES_DATA } from '../../lib/data/categories-meta';
 import { POPULAR_TOOLS } from '../../lib/search';
+import { CONTACT_EMAIL, SITE_AUTHOR } from '../../lib/site';
 
 const SITE_LINKS = [
   { label: 'About', href: '/about' },
@@ -20,6 +21,8 @@ export default function Footer() {
           <div>
             <p className="font-display text-2xl font-bold text-white">Pak Calc Hub</p>
             <p className="mt-2 max-w-xs">Free calculators for Pakistan. Each one shows its sources and the date its rates were checked.</p>
+            <p className="mt-3">Built by {SITE_AUTHOR}</p>
+            <a href={`mailto:${CONTACT_EMAIL}`} className={`${linkClass} break-all`}>{CONTACT_EMAIL}</a>
           </div>
           <nav aria-label="Popular calculators">
             <h2 className="text-lg font-semibold text-white">Popular</h2>

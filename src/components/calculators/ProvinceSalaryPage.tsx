@@ -1,5 +1,5 @@
 import React from 'react';
-import { canonicalUrl } from '../../lib/site';
+import { authorSchema, canonicalUrl } from '../../lib/site';
 import { getCategoryById } from '../../lib/data/categories-meta';
 import Breadcrumb from '../ui/Breadcrumb';
 import DataSource from '../ui/DataSource';
@@ -19,7 +19,7 @@ interface ProvinceSalaryPageProps {
 /** The BPS calculator opened on one province, with that province's allowance rules. */
 export default function ProvinceSalaryPage({ path, province, title, intro, about, faqs }: ProvinceSalaryPageProps) {
   const schema = [
-    { '@context': 'https://schema.org', '@type': 'WebApplication', name: title, url: canonicalUrl(path), applicationCategory: 'FinanceApplication', operatingSystem: 'All', offers: { '@type': 'Offer', price: '0', priceCurrency: 'PKR' } },
+    { '@context': 'https://schema.org', '@type': 'WebApplication', name: title, url: canonicalUrl(path), applicationCategory: 'FinanceApplication', operatingSystem: 'All', offers: { '@type': 'Offer', price: '0', priceCurrency: 'PKR' }, author: authorSchema() },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })) },
   ];
   const related = (getCategoryById('salary')?.tools ?? []).slice(0, 6);
