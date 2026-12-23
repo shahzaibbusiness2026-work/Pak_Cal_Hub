@@ -14,6 +14,7 @@ import ResultCard from '../ui/ResultCard';
 import BreakdownTable from '../ui/BreakdownTable';
 import ChartView from '../ui/ChartView';
 import ExportActionButtons from '../ui/ExportActionButtons';
+import PrintDetails from './PrintDetails';
 import { ChevronDown, RotateCcw } from 'lucide-react';
 
 interface DynamicCalculatorProps {
@@ -338,6 +339,10 @@ export default function DynamicCalculator({ slug, preset }: DynamicCalculatorPro
               return null;
   };
 
+  // Long results print in two columns so the receipt stays on one page.
+  const printRows = (results.breakdown?.length ?? 0) + (results.amortizationSchedule?.length ?? 0);
+  const printClass = printRows > 24 ? 'print-tight print-dense' : printRows > 14 ? 'print-dense' : '';
+
   const resultSummaryString = `${results.primaryResult.label}: ${results.primaryResult.value}${
     results.secondaryResults
       ? '\n' + results.secondaryResults.map((r) => `${r.label}: ${r.value}`).join('\n')
@@ -389,11 +394,12 @@ export default function DynamicCalculator({ slug, preset }: DynamicCalculatorPro
         </div>
 
         {/* Right Column: Dynamic Results & Visual Breakdowns (7 cols on Desktop) */}
-        <div ref={resultsRef} className="print-area flex min-w-0 scroll-mt-20 flex-col gap-6 lg:col-span-7 lg:sticky lg:top-24" aria-live="polite" aria-atomic="false">
+        <div ref={resultsRef} className={`print-area ${printClass} flex min-w-0 scroll-mt-20 flex-col gap-6 lg:col-span-7 lg:sticky lg:top-24`} aria-live="polite" aria-atomic="false">
           <div className="print-brand" aria-hidden="true">
-            <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '22px', color: '#065f46' }}>Pak Calc Hub</span>
-            <span style={{ fontSize: '11px', color: '#64748b' }}>{SITE_URL.replace(/^https?:\/\//, '')}</span>
+            <strong>{calculator.title}</strong>
+            <span>Pak Calc Hub, {SITE_URL.replace(/^https?:\/\//, '')}</span>
           </div>
+          <PrintDetails fields={calculator.inputs} inputs={inputs} />
           {/* Main Key Result Card */}
           <ResultCard
             primary={results.primaryResult}
@@ -408,7 +414,7 @@ export default function DynamicCalculator({ slug, preset }: DynamicCalculatorPro
 
           {/* Visual Distribution Chart */}
           {results.chartData && results.chartData.length > 0 && (
-            <ChartView data={results.chartData} />
+            <div className="print-hide"><ChartView data={results.chartData} /></div>
           )}
 
           {/* Breakdown Table */}
@@ -418,7 +424,7 @@ export default function DynamicCalculator({ slug, preset }: DynamicCalculatorPro
 
           {/* Amortization Schedule (Loans / Financing) */}
           {results.amortizationSchedule && results.amortizationSchedule.length > 0 && (
-            <div className="card-surface">
+            <div className="card-surface print-schedule">
               <h3 className="card-header text-lg font-semibold text-slate-900 dark:text-white">Year by year</h3>
               <div className="overflow-x-auto px-5 pb-3" tabIndex={0} role="region" aria-label="Year by year schedule">
                 <table className="data-table whitespace-nowrap">
@@ -457,7 +463,7 @@ export default function DynamicCalculator({ slug, preset }: DynamicCalculatorPro
 
           {/* Legal / Policy Notes */}
           {results.notes && results.notes.length > 0 && (
-            <div className="text-sm text-slate-600 dark:text-slate-400">
+            <div className="print-notes text-sm text-slate-600 dark:text-slate-400">
               <h3 className="mb-1.5 font-semibold text-slate-900 dark:text-slate-200">Good to know</h3>
               <ul className="list-disc space-y-1.5 pl-5 leading-relaxed">
                 {results.notes.map((n, i) => (
@@ -466,6 +472,7 @@ export default function DynamicCalculator({ slug, preset }: DynamicCalculatorPro
               </ul>
             </div>
           )}
+          <p className="print-footer" aria-hidden="true">Estimate for information only. This is not an official bill, tax receipt or pay slip. Full notes and sources are on the website.</p>
         </div>
       </div>
 
@@ -487,7 +494,7 @@ export default function DynamicCalculator({ slug, preset }: DynamicCalculatorPro
         </span>
       </button>
       {/* spacer so the sticky bar never covers page content on mobile */}
-      <div className="h-16 lg:hidden" aria-hidden="true" />
+      <div className="print-hide h-16 lg:hidden" aria-hidden="true" />
     </div>
   );
 }

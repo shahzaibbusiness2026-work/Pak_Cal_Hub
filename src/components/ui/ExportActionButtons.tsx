@@ -22,7 +22,7 @@ export default function ExportActionButtons({ title, resultSummary }: { title: s
   };
 
   return (
-    <div className="grid grid-cols-3 gap-2 print:hidden">
+    <div className="grid grid-cols-3 gap-2 print-hide">
       <button type="button" onClick={handleShare} className="btn-secondary !px-2"><MessageCircle className="h-4 w-4" aria-hidden="true" />WhatsApp</button>
       <button type="button" onClick={handleCopy} className="btn-secondary !px-2">
         {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}

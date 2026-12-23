@@ -9,9 +9,9 @@ const show = (amount: string | number) => (typeof amount === 'number' ? formatPK
 export default function BreakdownTable({ rows, title = 'How we got this' }: { rows: BreakdownRow[]; title?: string }) {
   if (!rows || rows.length === 0) return null;
   return (
-    <div className="card-surface">
+    <div className="card-surface print-breakdown">
       <h3 className="card-header text-lg font-semibold text-slate-900 dark:text-white">{title}</h3>
-      <div className="px-5 pb-2">
+      <div className="print-rows px-5 pb-2">
         {rows.map((row, idx) => (
           <div
             key={idx}

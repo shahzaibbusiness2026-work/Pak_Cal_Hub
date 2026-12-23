@@ -19,7 +19,7 @@ export default function ResultCard({ primary, secondaries }: ResultCardProps) {
   const length = String(primary.value).length;
   const size = length <= 14 ? 'text-5xl sm:text-6xl' : length <= 26 ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl';
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+    <div className="print-result overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
       <div className="bg-emerald-900 px-5 pb-6 pt-5 text-white sm:px-7">
         <p className="font-medium text-emerald-100">{primary.label}</p>
         <p className={`tnum mt-1 break-words font-display font-bold leading-[1.05] ${size}`}>{primary.value}</p>
