@@ -9,7 +9,8 @@ export const revalidate = 300; // ISR: refresh the index every 5 minutes
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
-  const title = settings.blog_meta_title || 'Blog & Guides | Pak Calc Hub';
+  const title = String(settings.blog_meta_title || 'Blog & Guides').replace(/\s*\|\s*Pak Calc Hub\s*$/, '');
+  const { total } = await listPosts({ status: 'published', limit: 1 });
   const description =
     settings.blog_description ||
     'Guides and explainers on Pakistani salaries, taxes, electricity bills, gold rates and more.';
@@ -18,6 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: url },
+    // An empty index has nothing to offer searchers; it becomes indexable with the first post.
+    ...(total === 0 ? { robots: { index: false, follow: true } } : {}),
     openGraph: { type: 'website', url, title, description },
     twitter: { card: 'summary_large_image', title, description },
   };
@@ -41,7 +44,7 @@ export default async function BlogIndexPage() {
         </p>
       </div>
 
-      {!configured ? (
+      {!configured || posts.length === 0 ? (
         <div className="mt-10 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-900">
           <p className="text-lg font-semibold text-slate-900 dark:text-white">Blog coming soon</p>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">

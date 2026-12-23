@@ -1,11 +1,11 @@
-'use client';
-
 import React from 'react';
 import Link from 'next/link';
-import { BookOpen, ArrowRight, Clock, User, Sparkles } from 'lucide-react';
-import { ARTICLES_DATA } from '../../lib/data/articles-data';
+import { BookOpen, ArrowRight, Clock, User } from 'lucide-react';
+import type { Post } from '../../lib/cms/posts';
 
-export default function ArticlesSection() {
+export default function ArticlesSection({ posts }: { posts: Post[] }) {
+  if (posts.length === 0) return null;
+
   return (
     <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       {/* Header */}
@@ -19,14 +19,14 @@ export default function ArticlesSection() {
             Latest Pakistan Financial Guides & Articles
           </h2>
           <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-            Authoritative explanations of tax laws, government pay rules, solar economics, and property standards
+            Plain-language explanations of tax laws, government pay rules, solar economics, and property standards
           </p>
         </div>
       </div>
 
       {/* Articles Grid */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {ARTICLES_DATA.map((article) => (
+        {posts.map((article) => (
           <Link
             key={article.id}
             href={`/blog/${article.slug}`}
@@ -40,7 +40,7 @@ export default function ArticlesSection() {
                 </span>
                 <span className="flex items-center gap-1 text-slate-400">
                   <Clock className="h-3 w-3" />
-                  {article.readTime}
+                  {article.reading_minutes ? `${article.reading_minutes} min read` : 'Guide'}
                 </span>
               </div>
 
@@ -60,7 +60,7 @@ export default function ArticlesSection() {
               <div className="flex items-center justify-between text-xs">
                 <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
                   <User className="h-3.5 w-3.5 text-slate-400" />
-                  <span className="font-medium">{article.author}</span>
+                  <span className="font-medium">{article.author_name}</span>
                 </div>
                 <span className="inline-flex items-center gap-1 font-semibold text-emerald-800 group-hover:underline dark:text-emerald-400">
                   <span>Read Guide</span>

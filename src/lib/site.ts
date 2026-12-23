@@ -9,10 +9,35 @@ export const SITE_URL = (
 
 export const SITE_NAME = 'Pak Calc Hub';
 export const SITE_FULL_NAME = 'Pakistan Calculator Hub';
-export const SITE_TAGLINE = '53 Free Pakistan Calculators';
 
 /** Build an absolute canonical URL from a site-relative path. */
 export function canonicalUrl(path: string): string {
   const clean = path.startsWith('/') ? path : `/${path}`;
   return `${SITE_URL}${clean}`;
+}
+
+/**
+ * Canonical + OpenGraph metadata for a page. Spread this into `metadata` so a
+ * page can never inherit another page's canonical or share URL.
+ */
+export function pageMetadata(path: string, title: string, description: string) {
+  const url = canonicalUrl(path);
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: 'website' as const,
+      siteName: SITE_FULL_NAME,
+      locale: 'en_PK',
+      url,
+      title: `${title} | ${SITE_NAME}`,
+      description,
+    },
+    twitter: {
+      card: 'summary_large_image' as const,
+      title: `${title} | ${SITE_NAME}`,
+      description,
+    },
+  };
 }

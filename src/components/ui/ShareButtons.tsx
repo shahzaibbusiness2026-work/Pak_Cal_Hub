@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { Share2, Check, Copy, MessageCircle, Twitter, Facebook, Linkedin } from 'lucide-react';
-import { SITE_URL, SITE_FULL_NAME, SITE_NAME } from '../../lib/site';
+import { canonicalUrl, SITE_FULL_NAME, SITE_NAME } from '../../lib/site';
 
 interface ShareButtonsProps {
   title?: string;
@@ -12,7 +13,9 @@ interface ShareButtonsProps {
 export default function ShareButtons({ title = SITE_FULL_NAME, url }: ShareButtonsProps) {
   const [copied, setCopied] = useState(false);
 
-  const currentUrl = typeof window !== 'undefined' ? (url || window.location.href) : SITE_URL;
+  // Built from the route so server and client render the same link.
+  const pathname = usePathname();
+  const currentUrl = url || canonicalUrl(pathname || '/');
   const encodedUrl = encodeURIComponent(currentUrl);
   const encodedTitle = encodeURIComponent(`${title} — Calculate accurately on ${SITE_NAME}`);
 

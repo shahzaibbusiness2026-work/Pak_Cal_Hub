@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { Calculator, ShieldCheck, Heart, AlertTriangle, Clock } from 'lucide-react';
+import { Calculator, ShieldCheck, Heart, AlertTriangle } from 'lucide-react';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -24,17 +24,12 @@ export default function Footer() {
 
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-sm leading-relaxed">
               Pakistan&apos;s most comprehensive free calculation engine. Built for civil servants, taxpayers,
-              students, homeowners, and businesses with 100% verified local formulas and regulations.
+              students, homeowners, and businesses. Each tool lists its sources and the date its rates were checked.
             </p>
 
             <div className="flex items-center gap-2 rounded-lg border border-emerald-600/20 bg-emerald-50 px-3 py-2 text-xs text-emerald-800 dark:border-emerald-800/40 dark:bg-emerald-950/60 dark:text-emerald-300">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
               <span>RBPS-2026 · FBR Finance Act 2026 · NEPRA 2026 · SBP Prudential Regulations</span>
-            </div>
-
-            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-              <Clock className="h-3.5 w-3.5 shrink-0" />
-              <span>Rates &amp; formulas last verified: <strong className="text-slate-700 dark:text-slate-300">4 October 2026</strong></span>
             </div>
           </div>
 
@@ -93,7 +88,8 @@ export default function Footer() {
               {[
                 { label: 'Zakat & Nisab (2.5%)', href: '/islamic/zakat-calculator' },
                 { label: 'Islamic Inheritance (Faraid)', href: '/islamic/islamic-inheritance-calculator' },
-                { label: 'MDCAT / ECAT Aggregate', href: '/education/university-merit-calculator' },
+                { label: 'MDCAT Aggregate', href: '/education/mdcat-aggregate-calculator' },
+                { label: 'ECAT & University Merit', href: '/education/university-merit-calculator' },
                 { label: 'GPA & CGPA Calculator', href: '/education/gpa-calculator' },
                 { label: 'Loan EMI (Islamic/Conv.)', href: '/loans/loan-emi-calculator' },
                 { label: 'PKR Currency Converter', href: '/currency/pkr-currency-converter' },

@@ -6,6 +6,7 @@ import { getCalculatorBySlug } from '../../lib/data/categories';
 import { formatPKR } from '../../lib/utils/formatters';
 import { changeRemittanceField } from '../../lib/data/remittance';
 import type { RemittanceReference } from '../../lib/sync/live/remittanceRates';
+import { SITE_URL } from '../../lib/site';
 import NumberInput from '../ui/NumberInput';
 import ResultCard from '../ui/ResultCard';
 import BreakdownTable from '../ui/BreakdownTable';
@@ -15,9 +16,11 @@ import { HelpCircle, ChevronDown, RefreshCw, Calculator, Info } from 'lucide-rea
 
 interface DynamicCalculatorProps {
   slug: string;
+  /** Server-fetched starting values, so the first render matches the page text. */
+  initialRates?: Record<string, number>;
 }
 
-export default function DynamicCalculator({ slug }: DynamicCalculatorProps) {
+export default function DynamicCalculator({ slug, initialRates }: DynamicCalculatorProps) {
   const calculator = getCalculatorBySlug(slug);
 
   // Initialize input state with defaults
@@ -25,10 +28,10 @@ export default function DynamicCalculator({ slug }: DynamicCalculatorProps) {
     if (!calculator) return {};
     const vals: Record<string, any> = {};
     calculator.inputs.forEach((field) => {
-      vals[field.id] = field.defaultValue;
+      vals[field.id] = initialRates?.[field.id] ?? field.defaultValue;
     });
     return vals;
-  }, [calculator]);
+  }, [calculator, initialRates]);
 
   const [inputs, setInputs] = useState<Record<string, any>>(initialValues);
   const editedFields = useRef(new Set<string>());
@@ -354,7 +357,7 @@ export default function DynamicCalculator({ slug }: DynamicCalculatorProps) {
         <div ref={resultsRef} className="print-area space-y-6 lg:col-span-7 lg:sticky lg:top-24" aria-live="polite" aria-atomic="false">
           <div className="print-brand" aria-hidden="true">
             <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '22px', color: '#065f46' }}>Pak Calc Hub</span>
-            <span style={{ fontSize: '11px', color: '#64748b' }}>pak-cal-hub.vercel.app</span>
+            <span style={{ fontSize: '11px', color: '#64748b' }}>{SITE_URL.replace(/^https?:\/\//, '')}</span>
           </div>
           {/* Main Key Result Card */}
           <ResultCard
@@ -442,7 +445,7 @@ export default function DynamicCalculator({ slug }: DynamicCalculatorProps) {
       <button
         type="button"
         onClick={() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-        className="print-hide fixed inset-x-3 bottom-3 z-40 flex items-center justify-between gap-3 rounded-2xl bg-emerald-950/97 px-4 py-3 text-left text-white shadow-2xl ring-1 ring-white/15 backdrop-blur lg:hidden"
+        className="print-hide fixed inset-x-3 bottom-3 z-40 flex items-center justify-between gap-3 rounded-2xl bg-emerald-950 px-4 py-3 text-left text-white shadow-2xl ring-1 ring-white/15 backdrop-blur lg:hidden"
         aria-label={`Jump to full result: ${results.primaryResult.label} ${results.primaryResult.value}`}
       >
         <span className="min-w-0">

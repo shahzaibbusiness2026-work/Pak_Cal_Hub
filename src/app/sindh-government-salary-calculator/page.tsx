@@ -1,4 +1,4 @@
-import { SITE_URL, canonicalUrl } from '../../lib/site';
+import { canonicalUrl, pageMetadata } from '../../lib/site';
 import React from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
@@ -9,18 +9,17 @@ import FAQSection from '../../components/ui/FAQSection';
 import { BookOpen, ChevronRight, Home } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Sindh Government Salary Calculator 2026-27 | Karachi & Hyderabad HRA',
-  description:
-    'Calculate Government of Sindh Employee Salary for 2026-27. Supports Differential Allowance, BPS 1-22 running pay, Karachi 45% HRA, and Sindh GP Fund schedules.',
+  ...pageMetadata(
+    '/sindh-government-salary-calculator',
+    'Sindh Government Salary Calculator 2026-27 | Karachi & Hyderabad HRA',
+    'Calculate Government of Sindh Employee Salary for 2026-27. Supports Differential Allowance, BPS 1-22 running pay, Karachi 45% HRA, and Sindh GP Fund schedules.'
+  ),
   keywords: [
     'Sindh Government Salary Calculator 2026',
     'Sindh Pay Scale 2026-27',
     'Karachi Govt Employee Salary Slip',
     'Sindh Differential Allowance',
   ],
-  alternates: {
-    canonical: '${SITE_URL}/sindh-government-salary-calculator',
-  },
 };
 
 const SINDH_FAQS = [
@@ -41,7 +40,7 @@ export default function SindhGovernmentSalaryCalculatorPage() {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: 'Sindh Government Salary Calculator',
-    url: '${SITE_URL}/sindh-government-salary-calculator',
+    url: canonicalUrl('/sindh-government-salary-calculator'),
     applicationCategory: 'FinanceApplication',
     operatingSystem: 'All',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'PKR' },

@@ -197,30 +197,17 @@ export default async function CalculatorPage({ params: pendingParams }: Calculat
               <div className="flex items-center gap-2">
                 <BookOpen className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                 <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                  Calculation Transparency & Statutory Rules
+                  About This Calculator
                 </h2>
               </div>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                This calculation engine is modeled directly on official notifications from the <strong>Finance Division Government of Pakistan</strong>, <strong>Provincial Finance Departments (Punjab, Sindh, KPK, Balochistan)</strong>, and the <strong>Federal Board of Revenue (FBR)</strong>. All computations execute on client-side state in real time.
+                {calculator.description} The sources and the date they were checked are listed above. Results update as you type and the figures you enter are not saved.
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                <div className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                  <span>Supports Multi-Government rules (Federal, Punjab, Sindh, KPK, Balochistan)</span>
-                </div>
-                <div className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                  <span>Multi-Year comparison (2024-25, 2025-26, 2026-27 RBPS)</span>
-                </div>
-                <div className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                  <span>Official Appendix I Commutation purchase factors</span>
-                </div>
-                <div className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                  <span>Zero server data retention — 100% client-side privacy</span>
-                </div>
-              </div>
+              {category.id === 'salary' && (
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Salary and pension tools use Finance Division notifications for federal employees. Provincial allowances and some historical schedules are provisional, so confirm the result with your accounts office.
+                </p>
+              )}
             </div>
 
             {/* FAQs Accordion/List if present */}

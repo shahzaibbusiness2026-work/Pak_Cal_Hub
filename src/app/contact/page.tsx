@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '../../lib/site';
 
-export const metadata: Metadata = {
-  title: 'Contact | Pak Calc Hub',
-  description: 'Report a wrong rate, request a calculator, or ask a question about Pak Calc Hub.',
-};
+export const metadata: Metadata = pageMetadata(
+  '/contact',
+  'Contact',
+  'Report a wrong rate, request a calculator, or ask a question about Pak Calc Hub.'
+);
 
 export default function ContactPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">Contact</h1>
       <div className="mt-8 space-y-6 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
         <p>The fastest way to reach the Pak Calc Hub team is a GitHub issue — it is public, tracked, and nothing gets lost:</p>
@@ -16,6 +18,6 @@ export default function ContactPage() {
         <section><h2 className="text-base font-bold text-slate-900 dark:text-white">Request a calculator</h2><p className="mt-2">Tell us what you calculate by hand today and how often. Tools that many Pakistanis repeat every month (bills, salary, fees, aggregates) are built first.</p></section>
         <section><h2 className="text-base font-bold text-slate-900 dark:text-white">Please do not send</h2><p className="mt-2">Never send your CNIC number, bank details, passwords or tax login. No calculator on this site needs them, and we will never ask for them.</p></section>
       </div>
-    </main>
+    </div>
   );
 }

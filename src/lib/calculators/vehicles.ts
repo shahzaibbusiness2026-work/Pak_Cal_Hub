@@ -40,7 +40,7 @@ export function calculateFuelCost(inputs: Record<string, any>): CalculatorOutput
       { label: 'Total Estimated Fuel Expense', amount: formatPKR(totalFuelCost), isTotal: true },
     ],
     notes: [
-      "Default price: Rs. 362.00/L for RON-92 Motor Spirit per the Petroleum Division / OGRA notification of 5 November 2026 (see src/lib/sync/fuel.ts). Enter today's pump price for the most accurate estimate.",
+      `This estimate uses Rs. ${fuelPricePerLiter.toFixed(2)} per litre. Fuel prices change often, so enter today's pump price for the most accurate result.`,
     ],
   };
 }

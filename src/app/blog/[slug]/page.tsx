@@ -27,7 +27,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params: pendingParams }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const params = await pendingParams;
   const [post, settings] = await Promise.all([getPostBySlug(params.slug), getSiteSettings()]);
-  if (!post) return { title: 'Article not found | Pak Calc Hub' };
+  if (!post) return { title: 'Article not found' };
   return buildPostMetadata(post, siteUrl(), settings) as Metadata;
 }
 
