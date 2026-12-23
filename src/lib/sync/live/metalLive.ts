@@ -9,11 +9,17 @@
  *   3. USD/PKR rate                        — https://open.er-api.com/v6/latest/USD
  *
  * FORMULA (documented, do not silently change):
- *   PKR per tola = usdPerTroyOz × usdPkr × 0.375 × 1.02
+ *   Gold PKR per tola   = usdPerTroyOz × usdPkr × 0.375 × 1.02
+ *   Silver PKR per tola = usdPerTroyOz × usdPkr × 0.375 + 316
  *   - 0.375: 1 tola = 11.6638 g = exactly 0.375 troy oz
  *            (11.6638 / 31.1034768 = 0.375).
  *   - 1.02: ~2% local sarafa premium over the raw converted spot, calibrated
  *           Oct 2026 (derived Rs. 429,950 vs APGJSA Rs. 436,336–440,636).
+ *
+ *   - 316: APGJSA adds a flat amount to silver, not a percentage. Its published
+ *          pairs of 1, 3 and 12 Dec 2026 ($43.75 → 4,853, $45.71 → 5,049,
+ *          $43.81 → 4,859) all fit within 0.2%. A percentage fell ~6% short
+ *          once silver dropped, which set the zakat nisab too low.
  *
  * The result is INDICATIVE — it tracks international spot, not the official
  * All Pakistan Sarafa Gems & Jewellers Association (APSGJA) announcement.
@@ -31,6 +37,8 @@ const FX_URL = 'https://open.er-api.com/v6/latest/USD';
 export const TROY_OZ_PER_TOLA = 0.375;
 /** ~2% local sarafa premium over converted international spot (calibrated Oct 2026). */
 export const SARAF_PREMIUM = 1.02;
+/** Flat rupees per tola that the local silver rate adds to converted spot (calibrated Dec 2026). */
+export const SILVER_PREMIUM_PKR = 316;
 
 // Sanity bounds.
 const XAU_MIN = 2000;
@@ -80,6 +88,11 @@ interface FxResponse {
  */
 export function tolaFromSpot(usdPerTroyOz: number, usdPkr: number): number {
   return usdPerTroyOz * usdPkr * TROY_OZ_PER_TOLA * SARAF_PREMIUM;
+}
+
+/** Silver uses a flat local premium; see the formula note at the top of this file. */
+export function silverTolaFromSpot(usdPerTroyOz: number, usdPkr: number): number {
+  return usdPerTroyOz * usdPkr * TROY_OZ_PER_TOLA + SILVER_PREMIUM_PKR;
 }
 
 export interface LiveMetalResult {
@@ -148,7 +161,7 @@ export async function fetchLiveMetals(
   }
 
   const goldTola = tolaFromSpot(xauUsd, usdPkr);
-  const silverTola = tolaFromSpot(xagUsd, usdPkr);
+  const silverTola = silverTolaFromSpot(xagUsd, usdPkr);
 
   if (!(goldTola >= GOLD_TOLA_MIN && goldTola <= GOLD_TOLA_MAX)) {
     throw new LiveFetchError(

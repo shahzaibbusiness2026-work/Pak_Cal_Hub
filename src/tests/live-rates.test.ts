@@ -10,7 +10,7 @@
 
 import { fetchLiveFuel } from '../lib/sync/live/fuelLive';
 import { fetchLiveFx } from '../lib/sync/live/fxLive';
-import { fetchLiveMetals, recentBaseline, tolaFromSpot } from '../lib/sync/live/metalLive';
+import { fetchLiveMetals, recentBaseline, silverTolaFromSpot, tolaFromSpot } from '../lib/sync/live/metalLive';
 import { buildLiveRatesResponse } from '../lib/sync/live/liveRatesPayload';
 import { LiveFetchError } from '../lib/sync/live/http';
 
@@ -99,7 +99,7 @@ async function runLiveRatesTests() {
   };
   const metals = await fetchLiveMetals(440636, 6528, metalMock);
   assert(metals.goldTola === Math.round(tolaFromSpot(4141.8, 276.82)), 'metalLive gold matches formula (rounded)');
-  assert(metals.silverTola === Math.round(tolaFromSpot(60.524, 276.82)), 'metalLive silver matches formula (rounded)');
+  assert(metals.silverTola === Math.round(silverTolaFromSpot(60.524, 276.82)), 'metalLive silver matches formula (rounded)');
   assert(metals.usdPkr === 276.82, 'metalLive returns USD/PKR');
   assert(metals.source.includes('indicative') && metals.source.includes('APGJSA'), 'metalLive provenance is honest (indicative, not APGJSA)');
 
@@ -143,6 +143,11 @@ async function runLiveRatesTests() {
   };
   const december = await fetchLiveMetals(recentBaseline(stale, now), undefined, decemberMock, now);
   assert(Math.abs(december.goldTola - 381636) / 381636 < 0.01, 'live gold is within 1% of the APGJSA rate for 22 Dec 2026');
+
+  // ── 10c. Silver matches the APGJSA rates published on three dates in December 2026 ──
+  for (const [spot, published] of [[43.75, 4853], [45.71, 5049], [43.81, 4859]]) {
+    assert(Math.abs(silverTolaFromSpot(spot, 276.5) - published) / published < 0.01, `silver at $${spot} is within 1% of Rs. ${published}`);
+  }
 
   // ── 11. /api/rates/live fallback shape ─────────────────────────────────────
   const fallback = buildLiveRatesResponse([]);

@@ -104,7 +104,7 @@ export async function syncGoldRates(options: SyncOptions = {}): Promise<SyncServ
 
     const liveSource =
       'Live derived rate (indicative): international XAU/XAG spot × USD/PKR — not the official APGJSA sarafa announcement, which may differ slightly.';
-    const provenance = `XAU $${live.xauUsd.toFixed(2)}/oz, XAG $${live.xagUsd.toFixed(2)}/oz, USD/PKR ${live.usdPkr.toFixed(2)}; formula PKR/tola = spot × FX × 0.375 × 1.02; fetched ${timestamp}`;
+    const provenance = `XAU $${live.xauUsd.toFixed(2)}/oz, XAG $${live.xagUsd.toFixed(2)}/oz, USD/PKR ${live.usdPkr.toFixed(2)}; formula gold = spot × FX × 0.375 × 1.02, silver = spot × FX × 0.375 + 316; fetched ${timestamp}`;
 
     const g24 = live.goldTola;
     const itemsToPublish: PublishItem[] = [
