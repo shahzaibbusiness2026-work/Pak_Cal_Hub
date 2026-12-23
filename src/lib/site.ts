@@ -22,7 +22,7 @@ export const SITE_NAME = 'Pak Calc Hub';
 export const SITE_FULL_NAME = 'Pakistan Calculator Hub';
 export const SITE_AUTHOR = 'Shah Zaib';
 /** Public contact address. Change it here and every page follows. */
-export const CONTACT_EMAIL = 'shahzaibbussiness@gmail.com';
+export const CONTACT_EMAIL = 'shahzaibbusiness2026@gmail.com';
 
 /** Structured data for the person behind the site. */
 export const authorSchema = () => ({ '@type': 'Person', name: SITE_AUTHOR, url: canonicalUrl('/about') });
