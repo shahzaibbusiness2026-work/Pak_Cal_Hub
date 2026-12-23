@@ -1,5 +1,7 @@
 import type { CategoryDefinition, CalculatorDefinition } from '../../types/calculator';
 import { OVERSEAS_CATEGORY } from './remittance-meta';
+import { TOOL_SEO } from './tool-seo';
+import { CATEGORY_SEO } from './categories-seo';
 
 /** Default gold rate placeholder — replaced by categories.ts with the live market-rates value. */
 export const META_GOLD_24K_PER_TOLA = 0;
@@ -422,8 +424,10 @@ export const CATEGORIES_DATA: CategoryMeta[] = [
         featured: true,
         trending: true,
         inputs: [
-          { id: 'registrationRoute', label: 'Registration Route', type: 'select', defaultValue: 'passport', options: [{ label: 'Passport — international traveller (within 60 days of arrival)', value: 'passport' }, { label: 'CNIC — local applicant', value: 'cnic' }] },
-          { id: 'deviceValueUsd', label: 'Device Value in USD (optional, for your record)', type: 'number', defaultValue: 0, min: 0 },
+          { id: 'deviceValueUsd', label: 'Phone value in US dollars', type: 'number', defaultValue: 450, min: 0, max: 10000, helpText: 'Use the value FBR sets for your model if you know it. Otherwise start with the price of the phone.' },
+          { id: 'registrationRoute', label: 'Register on', type: 'select', defaultValue: 'cnic', options: [{ label: 'CNIC', value: 'cnic' }, { label: 'Passport (within 60 days of arrival)', value: 'passport' }] },
+          { id: 'filerStatus', label: 'Tax status', type: 'select', defaultValue: 'filer', options: [{ label: 'Filer', value: 'filer' }, { label: 'Non-filer', value: 'non-filer' }], showWhen: [{ fieldId: 'registrationRoute', equals: 'cnic' }] },
+          { id: 'usdPkrRate', label: 'Dollar rate (PKR)', type: 'number', defaultValue: 277, min: 0, step: 0.01, helpText: 'FBR uses the customs rate for the day, which can differ.' },
         ],
       },
     ],
@@ -738,10 +742,10 @@ export const CATEGORIES_DATA: CategoryMeta[] = [
           { id: 'university', label: 'Target University / Program', type: 'select', defaultValue: 'pmdc-mdcat', options: [{ label: 'PMDC Medical & Dental Colleges (MDCAT 50:40:10)', value: 'pmdc-mdcat' }, { label: 'NUST Islamabad (NET 75% + F.Sc 15% + SSC 10%)', value: 'nust-net' }, { label: 'GIKI Swabi (Test 85% + F.Sc 15%)', value: 'giki' }, { label: 'UET Combined Entry Test (ECAT 33% + HSSC 67%)', value: 'uet-ecat' }, { label: 'FAST NUCES (NU Test 50:40:10)', value: 'fast-nu' }, { label: 'COMSATS University (NTS NAT 50:40:10)', value: 'comsats' }, { label: 'University of the Punjab (PU Basic / Test)', value: 'pu' }, { label: 'University of Karachi (KU 50:30:20)', value: 'ku' }] },
           { id: 'matricObtained', label: 'Matric / O-Level Obtained Marks', type: 'number', defaultValue: 1040 },
           { id: 'matricTotal', label: 'Matric Total Marks', type: 'number', defaultValue: 1100 },
-          { id: 'fscObtained', label: 'F.Sc / HSSC Obtained Marks', type: 'number', defaultValue: 1010, helpText: 'Defaults match the selected PMDC scheme: FULL HSSC marks out of 1,100. If you select NUST, FAST, GIKI, UET, COMSATS or KU, change this to your HSSC Part-I marks out of 520.' },
-          { id: 'fscTotal', label: 'F.Sc / HSSC Total Marks', type: 'number', defaultValue: 1100, helpText: '1,100 = full HSSC (PMDC default) • 520 = Part-I — must match the basis your selected university uses' },
-          { id: 'testObtained', label: 'Entry Test Obtained Marks', type: 'number', defaultValue: 175 },
-          { id: 'testTotal', label: 'Entry Test Total Marks', type: 'number', defaultValue: 200 },
+          { id: 'fscObtained', label: 'F.Sc / HSSC Obtained Marks', type: 'number', defaultValue: 1010, helpText: 'Some universities count only Part 1 marks. The total below changes to match the university you pick.' },
+          { id: 'fscTotal', label: 'F.Sc / HSSC Total Marks', type: 'number', defaultValue: 1100, helpText: '1,100 for full FSc, or 520 for Part 1 only.' },
+          { id: 'testObtained', label: 'Entry Test Obtained Marks', type: 'number', defaultValue: 160 },
+          { id: 'testTotal', label: 'Entry Test Total Marks', type: 'number', defaultValue: 180 },
         ],
       },
       {
@@ -1210,7 +1214,7 @@ export const CATEGORIES_DATA: CategoryMeta[] = [
         inputs: [
           { id: 'initialPrincipal', label: 'Initial Lump Sum Deposit (PKR)', type: 'currency', defaultValue: 150000 },
           { id: 'monthlyDeposit', label: 'Monthly SIP Contribution (PKR)', type: 'currency', defaultValue: 30000 },
-          { id: 'annualReturnPct', label: 'Expected Annual Return (%)', type: 'number', defaultValue: 15.0, step: 0.5, helpText: 'Be realistic — e.g. 12-18% for equity mutual funds, ~20% for National Savings.' },
+          { id: 'annualReturnPct', label: 'Expected Annual Return (%)', type: 'number', defaultValue: 15.0, min: 0, max: 100, step: 0.5, helpText: 'Your own assumption. Returns are not guaranteed, so try a lower figure too.' },
           { id: 'tenureYears', label: 'Investment Time Horizon (Years)', type: 'number', defaultValue: 10, min: 1, max: 40 },
         ],
       },
@@ -1366,6 +1370,27 @@ export const CATEGORIES_DATA: CategoryMeta[] = [
 CATEGORIES_DATA.push(OVERSEAS_CATEGORY);
 
 // Helper search index
+// Search content lives in tool-seo.ts so titles and keywords can be edited in one place.
+for (const tool of CATEGORIES_DATA.flatMap((c) => c.tools)) {
+  const seo = TOOL_SEO[tool.id];
+  if (!seo) continue;
+  tool.title = seo.title;
+  tool.metaTitle = seo.metaTitle;
+  tool.metaDescription = seo.metaDescription;
+  tool.description = seo.metaDescription;
+  tool.tags = Array.from(new Set([...seo.keywords, ...tool.tags]));
+  tool.formulaExplainer = seo.how;
+  if (seo.faqs) tool.faqs = seo.faqs;
+}
+
+for (const category of CATEGORIES_DATA) {
+  const seo = CATEGORY_SEO[category.id];
+  if (!seo) continue;
+  category.name = seo.name;
+  category.description = seo.description;
+  category.shortDesc = seo.description;
+}
+
 export const ALL_CALCULATORS: CalculatorMeta[] = CATEGORIES_DATA.flatMap((c) => c.tools);
 
 export function getCategoryById(id: string): CategoryMeta | undefined {

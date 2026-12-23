@@ -102,3 +102,25 @@ export const PAK_UNIVERSITY_FORMULAS: UniversityFormula[] = [
     description: 'KU Entry Test Based Programs: Matric 20% + Intermediate 30% + Test 50%',
   },
 ];
+
+/** Entry-test totals. Where a university has no fixed total here, marks are entered out of 100. */
+const TEST_TOTALS: Record<string, number> = { 'pmdc-mdcat': 180, 'nust-net': 200, 'uet-ecat': 400 };
+
+/** Move marks to the totals the chosen university uses, keeping the same percentages. */
+export function changeUniversity(inputs: Record<string, any>, university: string): Record<string, any> {
+  const formula = PAK_UNIVERSITY_FORMULAS.find((f) => f.id === university);
+  const rescale = (obtained: any, from: any, to: number) => {
+    const total = Number(from);
+    return total > 0 ? Math.round((Number(obtained) / total) * to) : 0;
+  };
+  const fscTotal = formula?.fscBasis === 'part1' ? 520 : 1100;
+  const testTotal = TEST_TOTALS[university] ?? 100;
+  return {
+    ...inputs,
+    university,
+    fscObtained: rescale(inputs.fscObtained, inputs.fscTotal, fscTotal),
+    fscTotal,
+    testObtained: rescale(inputs.testObtained, inputs.testTotal, testTotal),
+    testTotal,
+  };
+}

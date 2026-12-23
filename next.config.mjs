@@ -10,6 +10,16 @@ const nextConfig = {
       },
     ],
   },
+  async redirects() {
+    // Duplicate landing pages merged into the main tools (December 2026).
+    return [
+      ['/government-salary-calculator-2026', '/salary/bps-salary-calculator'],
+      ['/pension-calculator-pakistan', '/salary/pension-calculator'],
+      ['/electricity-bill-calculator-lesco', '/electricity/electricity-bill-calculator'],
+      ['/fuel-cost-calculator-pakistan', '/vehicles/fuel-cost-calculator'],
+      ['/gold-rate-calculator-pakistan', '/data-tools/gold-price-calculator'],
+    ].map(([source, destination]) => ({ source, destination, permanent: true }));
+  },
   async headers() {
     return [
       {

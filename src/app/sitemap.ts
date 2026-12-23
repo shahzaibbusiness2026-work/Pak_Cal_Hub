@@ -20,13 +20,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // SEO landing pages (top-level calculator pages)
   const landingSlugs = [
-    'government-salary-calculator-2026',
     'punjab-government-salary-calculator',
     'sindh-government-salary-calculator',
-    'pension-calculator-pakistan',
-    'electricity-bill-calculator-lesco',
-    'fuel-cost-calculator-pakistan',
-    'gold-rate-calculator-pakistan',
   ];
   for (const slug of landingSlugs) {
     staticPages.push({ url: `${base}/${slug}`, changeFrequency: 'weekly', priority: 0.9 });

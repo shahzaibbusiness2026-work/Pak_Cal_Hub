@@ -124,7 +124,7 @@ function runTests() {
   console.log('\n--- 4. Testing Pension Calculations ---');
   // Case A: Pre-2024 Defined Benefit Scheme (Basic 100k, 30 yrs, Age 60, 35% comm)
   // CSR commutation table is keyed on age at NEXT birthday, so age 60 uses the age-61 factor 11.8632:
-  // 24,500 x 12 x 11.8632 = Rs. 34,87,781
+  // 24,500 x 12 x 11.8632 = Rs. 3,487,781
   const penPre2024 = calculatePension({
     government: 'federal',
     schemeType: 'pre2024',
@@ -135,7 +135,7 @@ function runTests() {
     bps: 17,
   });
   const lumpSum = penPre2024.secondaryResults?.find((r) => r.id === 'lumpSum');
-  assert(Boolean(String(lumpSum?.value).includes('34,87,781')), `Commutation lump sum correctly calculated (age-next-birthday factor 11.8632): ${lumpSum?.value}`);
+  assert(Boolean(String(lumpSum?.value).includes('3,487,781')), `Commutation lump sum correctly calculated (age-next-birthday factor 11.8632): ${lumpSum?.value}`);
 
   // Case B: Minimum Pension Floor (Rs. 12,000 on GROSS pension, OM No.F.15(1)-Reg.6/2023)
   // Basic 20k, 10 yrs: gross = 4,667 -> floor top-up 7,333 (non-commutable); commutation on pre-floor gross
@@ -230,7 +230,7 @@ function runTests() {
     income: 5000000,
   });
   const tax5MAnnual = tax5M.secondaryResults?.find((r) => r.id === 'annualTax');
-  assert(String(tax5MAnnual?.value).includes('8,02,000'), 'TY2027 Rs. 5M salaried annual tax is Rs. 802,000');
+  assert(String(tax5MAnnual?.value).includes('802,000'), 'TY2027 Rs. 5M salaried annual tax is Rs. 802,000');
 
   // Case E: Tax Year 2026 Salaried Rs. 5,000,000/yr → Rs. 931,000 (Finance Act 2025 table)
   const tax5M26 = calculateTax({
@@ -240,7 +240,7 @@ function runTests() {
     income: 5000000,
   });
   const tax5M26Annual = tax5M26.secondaryResults?.find((r) => r.id === 'annualTax');
-  assert(String(tax5M26Annual?.value).includes('9,31,000'), 'TY2026 Rs. 5M salaried annual tax is Rs. 931,000');
+  assert(String(tax5M26Annual?.value).includes('931,000'), 'TY2026 Rs. 5M salaried annual tax is Rs. 931,000');
 
   // Case F: Tax Year 2026 Sec 4AB surcharge label interpolates the dataset rate (9%)
   const tax11M = calculateTax({
@@ -265,14 +265,14 @@ function runTests() {
   // ==========================================
   console.log('\n--- 6. Testing Specialized Engines ---');
   // GP Fund: FY2024-25 rate is 12.46% (Finance Division No.8(1)GS-I/2018, 31-07-2025).
-  // 1 year: interest = round((500,000 + 10,000 x 6.5) x 12.46%) = 70,399; balance = 6,90,399
+  // 1 year: interest = round((500,000 + 10,000 x 6.5) x 12.46%) = 70,399; balance = 690,399
   const gpfResult = calculateGPF({
     year: '2024-25',
     openingBalance: 500000,
     monthlySubscription: 10000,
     years: 1,
   });
-  assert(String(gpfResult.primaryResult.value).includes('6,90,399'), `GP Fund 1-year balance at 12.46% is Rs. 6,90,399: ${gpfResult.primaryResult.value}`);
+  assert(String(gpfResult.primaryResult.value).includes('690,399'), `GP Fund 1-year balance at 12.46% is Rs. 690,399: ${gpfResult.primaryResult.value}`);
   const gpfInterest = gpfResult.secondaryResults?.find((r) => r.id === 'totalInterest');
   assert(String(gpfInterest?.value).includes('70,399'), `GP Fund yearly interest uses monthly-crediting (6.5-month average): ${gpfInterest?.value}`);
 
@@ -280,7 +280,7 @@ function runTests() {
     basicPay: 90000,
     leaveDays: 365,
   });
-  assert(String(leaveResult.primaryResult.value).includes('10,95,000'), 'Leave encashment lump sum accurate (Rs. 10,95,000)');
+  assert(String(leaveResult.primaryResult.value).includes('1,095,000'), 'Leave encashment lump sum accurate (Rs. 1,095,000)');
 
   // Family pension floor: 15k basic, 10y -> gross 3,500 -> 75% = 2,625 -> floored to Rs. 9,000;
   // medical 25% of 9,000 = 2,250; total Rs. 11,250
@@ -366,10 +366,10 @@ function runTests() {
   // Property tax: TY2027 buyer filer, Rs. 10M → 236K 1.5% = 150,000; total 350,000
   const pt = calculatePropertyTax({ propertyValue: 10000000, transactionType: 'buy', isFiler: true, taxYear: '2026-27' });
   assert(
-    String(pt.secondaryResults?.find((r) => r.id === 'advanceTax')?.value).includes('1,25,000'),
+    String(pt.secondaryResults?.find((r) => r.id === 'advanceTax')?.value).includes('125,000'),
     'Property 236K buyer-filer advance tax is Rs. 125,000'
   );
-  assert(String(pt.primaryResult.value).includes('1,25,000'), 'Property estimate excludes unentered local fees');
+  assert(String(pt.primaryResult.value).includes('125,000'), 'Property estimate excludes unentered local fees');
 
   // Inheritance no-children: wife 1/4, mother 1/3, father takes the residuary
   const inh = calculateInheritance({
@@ -384,7 +384,7 @@ function runTests() {
   });
   const fatherRow = inh.breakdown?.find((r) => r.label.includes('Father'));
   assert(String(fatherRow?.detail).includes('Residuary'), 'No-children: father takes residuary (not a fixed 1/3)');
-  assert(String(fatherRow?.amount).includes('50,00,000'), 'No-children: father residuary share is Rs. 50,00,000');
+  assert(String(fatherRow?.amount).includes('5,000,000'), 'No-children: father residuary share is Rs. 5,000,000');
   const motherRow = inh.breakdown?.find((r) => r.label.includes('Mother'));
   assert(String(motherRow?.label).includes('(25.00%)'), 'No-children: mother receives one-third of the remainder (25% of estate)');
 

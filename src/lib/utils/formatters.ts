@@ -34,18 +34,10 @@ export function formatPKR(
     }
   }
 
-  // South Asian Number System Grouping (e.g., 12,34,567.89)
-  const parts = absVal.toFixed(options.showDecimals ? 2 : 0).split('.');
-  let integerPart = parts[0];
-  const decimalPart = parts[1] ? `.${parts[1]}` : '';
-
-  let lastThree = integerPart.substring(integerPart.length - 3);
-  const otherNumbers = integerPart.substring(0, integerPart.length - 3);
-  if (otherNumbers !== '') {
-    lastThree = ',' + lastThree;
-  }
-  const formattedInteger =
-    otherNumbers.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + lastThree;
+  // Thousands grouping (1,234,567), the way banks, FBR and pay slips print amounts in Pakistan.
+  const [integerPart, decimals] = absVal.toFixed(options.showDecimals ? 2 : 0).split('.');
+  const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const decimalPart = decimals ? `.${decimals}` : '';
 
   return `${sign}${prefix}${formattedInteger}${decimalPart}`;
 }

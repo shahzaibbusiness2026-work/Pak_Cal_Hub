@@ -1,154 +1,83 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, Calculator, ArrowRight, X, Sparkles } from 'lucide-react';
-import { ALL_CALCULATORS, CATEGORIES_DATA } from '../../lib/data/categories-meta';
-import type { CalculatorMeta } from '../../lib/data/categories-meta';
+import { Search } from 'lucide-react';
+import { CATEGORIES_DATA, type CalculatorMeta } from '../../lib/data/categories-meta';
+import { searchTools } from '../../lib/search';
 
-interface SearchModalProps {
-  open: boolean;
-  onClose: () => void;
-}
-
-export default function SearchModal({ open, onClose }: SearchModalProps) {
+export default function SearchModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [query, setQuery] = useState('');
+  const [active, setActive] = useState(0);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const router = useRouter();
+  const results = useMemo(() => searchTools(query), [query]);
 
   useEffect(() => {
-    if (open) {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open && !dialog.open) {
       setQuery('');
-    }
+      setActive(0);
+      dialog.showModal();
+    } else if (!open && dialog.open) dialog.close();
   }, [open]);
 
-  // Close on Escape (the footer hint promises this)
-  useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, onClose]);
-
-  const results = useMemo(() => {
-    if (!query.trim()) {
-      return ALL_CALCULATORS.filter((c) => c.featured || c.trending).slice(0, 8);
-    }
-    const q = query.toLowerCase().trim();
-    return ALL_CALCULATORS.filter((calc) => {
-      const matchTitle = calc.title.toLowerCase().includes(q);
-      const matchShort = calc.shortTitle?.toLowerCase().includes(q);
-      const matchDesc = calc.description.toLowerCase().includes(q);
-      const matchTags = calc.tags.some((tag) => tag.toLowerCase().includes(q));
-      return matchTitle || matchShort || matchDesc || matchTags;
-    }).slice(0, 10);
-  }, [query]);
-
-  if (!open) return null;
-
-  const handleSelect = (calc: CalculatorMeta) => {
+  const go = (tool: CalculatorMeta) => {
     onClose();
-    router.push(`/${calc.category}/${calc.slug}`);
+    router.push(`/${tool.category}/${tool.slug}`);
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive((i) => Math.min(i + 1, results.length - 1)); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); setActive((i) => Math.max(i - 1, 0)); }
+    if (e.key === 'Enter' && results[active]) { e.preventDefault(); go(results[active]); }
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/60 p-4 pt-16 backdrop-blur-sm sm:p-6 sm:pt-20"
-      onClick={onClose}
+    <dialog
+      ref={dialogRef}
+      onClose={onClose}
+      onClick={(e) => { if (e.target === dialogRef.current) onClose(); }}
+      aria-label="Search calculators"
+      className="m-0 h-dvh max-h-none w-full max-w-none bg-white p-0 text-slate-900 backdrop:bg-emerald-950/60 dark:bg-slate-900 dark:text-white sm:mx-auto sm:mt-20 sm:h-auto sm:max-h-[75vh] sm:max-w-xl sm:rounded-xl"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Search calculators"
-        className="w-full max-w-2xl transform overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-900/10 transition-all dark:bg-slate-900 dark:ring-slate-800"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Search Input Bar */}
-        <div className="relative flex items-center border-b border-slate-200 px-4 dark:border-slate-800">
-          <Search className="h-5 w-5 text-emerald-800 dark:text-emerald-400" aria-hidden="true" />
-          <label htmlFor="global-search-input" className="sr-only">
-            Search Pakistan calculators
-          </label>
+      <div className="flex h-full flex-col sm:max-h-[75vh]">
+        <div className="flex items-center gap-2 border-b border-slate-200 pl-4 pr-2 dark:border-slate-800">
+          <Search className="h-5 w-5 shrink-0 text-slate-500" aria-hidden="true" />
           <input
-            id="global-search-input"
-            type="text"
-            className="h-14 w-full bg-transparent px-3 text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white"
-            placeholder="Search Pakistan calculators (e.g. BPS 17, FBR Tax, Solar, Marla, MDCAT, Zakat)..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            autoFocus
+            type="text" autoFocus value={query} enterKeyHint="go" autoComplete="off"
+            role="combobox" aria-expanded="true" aria-controls="search-results" aria-label="Search calculators"
+            aria-activedescendant={results[active] ? `search-${results[active].id}` : undefined}
+            onChange={(e) => { setQuery(e.target.value); setActive(0); }}
+            onKeyDown={onKeyDown}
+            placeholder="Try zakat, marla or bijli bill"
+            className="h-16 w-full bg-transparent text-lg placeholder:text-slate-500 focus:outline-none"
           />
-          <button
-            onClick={onClose}
-            aria-label="Close search"
-            className="rounded-lg p-2.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 touch-manipulation"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          <button type="button" onClick={onClose} className="min-h-[44px] px-3 font-medium text-slate-600 dark:text-slate-300">Close</button>
         </div>
-
-        {/* Results List */}
-        <div className="max-h-96 overflow-y-auto p-3">
-          <div className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
-            {query.trim() ? `Found ${results.length} Calculators` : 'Popular & Trending Calculators'}
-          </div>
-
+        <div className="overflow-y-auto p-2">
           {results.length === 0 ? (
-            <div className="py-12 text-center text-slate-500">
-              <Calculator className="mx-auto h-8 w-8 text-slate-300 dark:text-slate-600 mb-2" />
-              <p className="text-sm">No calculators found matching &ldquo;{query}&rdquo;</p>
-              <p className="text-xs text-slate-400 mt-1">Try searching &lsquo;salary&rsquo;, &lsquo;tax&rsquo;, &lsquo;solar&rsquo;, &lsquo;marla&rsquo; or &lsquo;gold&rsquo;.</p>
-            </div>
+            <p className="px-3 py-8 text-slate-600 dark:text-slate-300">No calculator matches “{query}”. Try a shorter word, such as tax or salary.</p>
           ) : (
-            <div className="mt-1 space-y-1">
-              {results.map((calc) => {
-                const categoryDef = CATEGORIES_DATA.find((c) => c.id === calc.category);
-                return (
-                  <button
-                    key={calc.id}
-                    onClick={() => handleSelect(calc)}
-                    className="flex w-full items-center justify-between rounded-xl px-3 py-3 text-left transition-colors hover:bg-emerald-50/80 dark:hover:bg-slate-800/80 group"
+            <>
+              {!query.trim() && <p className="px-3 pb-1 pt-2 text-sm text-slate-500 dark:text-slate-400">Popular calculators</p>}
+              <ul id="search-results" role="listbox" aria-label="Calculators">
+                {results.map((tool, index) => (
+                  <li
+                    key={tool.id} id={`search-${tool.id}`} role="option" aria-selected={index === active}
+                    onClick={() => go(tool)} onMouseMove={() => setActive(index)}
+                    className={`cursor-pointer rounded-lg px-3 py-2.5 ${index === active ? 'bg-emerald-50 dark:bg-slate-800' : ''}`}
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
-                        <Calculator className="h-4 w-4" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold text-slate-900 group-hover:text-emerald-900 dark:text-white dark:group-hover:text-emerald-400">
-                            {calc.title}
-                          </span>
-                          {calc.trending && (
-                            <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                              Trending
-                            </span>
-                          )}
-                        </div>
-                        <p className="line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
-                          {calc.description}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-medium text-slate-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-400">
-                        {categoryDef?.name || calc.category}
-                      </span>
-                      <ArrowRight className="h-4 w-4 text-slate-300 group-hover:text-emerald-700 dark:text-slate-600 dark:group-hover:text-emerald-400" />
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+                    <span className="block font-semibold">{tool.title}</span>
+                    <span className="block text-sm text-slate-500 dark:text-slate-400">{CATEGORIES_DATA.find((c) => c.id === tool.category)?.name}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
         </div>
-
-        {/* Footer info */}
-        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900/50">
-          <span>Tip: Press <kbd className="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200 dark:bg-slate-800 dark:border-slate-700">ESC</kbd> to exit</span>
-          <span className="font-medium text-emerald-800 dark:text-emerald-400">Pakistan Calculator Hub</span>
-        </div>
       </div>
-    </div>
+    </dialog>
   );
 }
