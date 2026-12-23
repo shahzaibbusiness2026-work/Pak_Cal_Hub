@@ -46,13 +46,8 @@ An enterprise-grade, high-performance financial and utility calculation platform
 │   │   ├── [category]/[slug]/   # Dynamic High-Performance Calculator Routes
 │   │   ├── admin/               # Visual Admin Control Center (/admin)
 │   │   ├── api/                 # REST API Endpoints (Health, Rates, Seed, Cron)
-│   │   ├── government-salary-calculator-2026/ # Programmatic SEO Landing Pages
 │   │   ├── punjab-government-salary-calculator/
 │   │   ├── sindh-government-salary-calculator/
-│   │   ├── pension-calculator-pakistan/
-│   │   ├── electricity-bill-calculator-lesco/
-│   │   ├── fuel-cost-calculator-pakistan/
-│   │   ├── gold-rate-calculator-pakistan/
 │   │   ├── layout.tsx           # Root Layout with Theme & GA4 Analytics
 │   │   └── page.tsx             # Homepage with Category Cards & Live Rates
 │   ├── components/

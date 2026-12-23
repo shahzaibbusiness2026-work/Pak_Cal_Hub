@@ -1,26 +1,28 @@
 'use client';
 
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { CalculatorDefinition, CalculatorOutput } from '../../types/calculator';
+import { CalculatorOutput, InputFieldConfig } from '../../types/calculator';
 import { getCalculatorBySlug } from '../../lib/data/categories';
 import { formatPKR } from '../../lib/utils/formatters';
 import { changeRemittanceField } from '../../lib/data/remittance';
 import type { RemittanceReference } from '../../lib/sync/live/remittanceRates';
 import { SITE_URL } from '../../lib/site';
+import { changeUniversity } from '../../lib/data/universities-data';
 import NumberInput from '../ui/NumberInput';
+import CourseListInput from '../ui/CourseListInput';
 import ResultCard from '../ui/ResultCard';
 import BreakdownTable from '../ui/BreakdownTable';
 import ChartView from '../ui/ChartView';
 import ExportActionButtons from '../ui/ExportActionButtons';
-import { HelpCircle, ChevronDown, RefreshCw, Calculator, Info } from 'lucide-react';
+import { ChevronDown, RotateCcw } from 'lucide-react';
 
 interface DynamicCalculatorProps {
   slug: string;
-  /** Server-fetched starting values, so the first render matches the page text. */
-  initialRates?: Record<string, number>;
+  /** Starting values for this page, such as today's price or a province. */
+  preset?: Record<string, string | number>;
 }
 
-export default function DynamicCalculator({ slug, initialRates }: DynamicCalculatorProps) {
+export default function DynamicCalculator({ slug, preset }: DynamicCalculatorProps) {
   const calculator = getCalculatorBySlug(slug);
 
   // Initialize input state with defaults
@@ -28,15 +30,24 @@ export default function DynamicCalculator({ slug, initialRates }: DynamicCalcula
     if (!calculator) return {};
     const vals: Record<string, any> = {};
     calculator.inputs.forEach((field) => {
-      vals[field.id] = initialRates?.[field.id] ?? field.defaultValue;
+      vals[field.id] = preset?.[field.id] ?? field.defaultValue;
     });
     return vals;
-  }, [calculator, initialRates]);
+  }, [calculator, preset]);
 
   const [inputs, setInputs] = useState<Record<string, any>>(initialValues);
   const editedFields = useRef(new Set<string>());
   const resultsRef = useRef<HTMLDivElement>(null);
-  const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // The sticky answer bar is only useful while the result itself is off screen.
+  const [resultVisible, setResultVisible] = useState(false);
+  useEffect(() => {
+    const target = resultsRef.current;
+    if (!target) return;
+    const observer = new IntersectionObserver(([entry]) => setResultVisible(entry.isIntersecting || entry.boundingClientRect.top < 0), { rootMargin: '0px 0px -120px 0px' });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
 
   // Live rate overrides: input id -> live value, fetched client-side from
   // /api/rates/live (DB first, verified constants fallback). On fetch failure
@@ -130,15 +141,12 @@ export default function DynamicCalculator({ slug, initialRates }: DynamicCalcula
 
   const handleFieldChange = (id: string, value: any) => {
     editedFields.current.add(id);
-    setInputs((prev) => calculator?.id === 'remittance-calculator' ? changeRemittanceField(prev, id, value) : { ...prev, [id]: value });
+    setInputs((prev) => {
+      if (calculator?.id === 'remittance-calculator') return changeRemittanceField(prev, id, value);
+      if (calculator?.id === 'university-merit-calculator' && id === 'university') return changeUniversity(prev, String(value));
+      return { ...prev, [id]: value };
+    });
 
-    // Mobile/tablet: scroll results into view after a short debounce (only on narrow screens)
-    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
-      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
-      scrollTimerRef.current = setTimeout(() => {
-        resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }, 300);
-    }
   };
 
   const handleReset = () => {
@@ -173,56 +181,12 @@ export default function DynamicCalculator({ slug, initialRates }: DynamicCalcula
     return <div className="p-4 text-center text-slate-500">Calculator not found</div>;
   }
 
-  const resultSummaryString = `${results.primaryResult.label}: ${results.primaryResult.value}${
-    results.secondaryResults
-      ? '\n' + results.secondaryResults.map((r) => `${r.label}: ${r.value}`).join('\n')
-      : ''
-  }`;
+  // Payroll overrides are only for people matching a real slip, so they stay folded away.
+  const isAdvanced = (field: InputFieldConfig) => (calculator.id === 'bps-salary-calculator' && field.type === 'currency');
+  const mainFields = calculator.inputs.filter((field) => !isAdvanced(field));
+  const advancedFields = calculator.inputs.filter(isAdvanced);
 
-  return (
-    <div className="space-y-8">
-      {calculator.id === 'remittance-calculator' && (
-        <div className="rounded-xl border border-cyan-200 bg-cyan-50 p-4 text-sm text-cyan-950 dark:border-cyan-900 dark:bg-cyan-950/30 dark:text-cyan-100" role="status">
-          <p>Choose any listed country and currency. Changing a route clears its old quotes and fees.</p>
-          <p className="mt-1 text-xs">
-            {remittanceRateStatus === 'loading' ? 'Checking the daily exchange-rate reference…' : remittanceRateStatus === 'ready' ? `Reference available${remittanceReference?.asOf ? ` — source updated ${new Date(remittanceReference.asOf).toLocaleString('en-GB', { timeZone: 'UTC' })} UTC` : ' — same currency'}.` : 'Daily reference unavailable for this pair. Use a current provider quote; any saved reference is labelled in the result.'}
-            {' '}<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" className="underline">Rates by ExchangeRate-API</a>.
-          </p>
-          <p className="mt-1 text-xs">Fees start at zero. Enter your actual provider charges; references do not guarantee availability, pricing or delivery speed.</p>
-        </div>
-      )}
-      {calculator.category === 'salary' && (
-        <p role="note" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
-          Government pay and retirement estimates depend on your jurisdiction, scheme, pay history and sanctioned allowances. Provincial rules and some historical schedules still need verification. Confirm the result with your accounts office before using it for a financial decision.
-        </p>
-      )}
-      {/* Interactive Calculator Workspace Grid */}
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
-        {/* Left Column: Input Form (5 cols on Desktop) */}
-        <div className="print-hide rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 lg:col-span-5">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                <Calculator className="h-4 w-4" />
-              </div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                Enter Parameters
-              </h2>
-              <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-                <span className="live-dot" aria-hidden="true" /> Updates as you type
-              </span>
-            </div>
-            <button
-              onClick={handleReset}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 shadow-xs transition hover:border-emerald-600/40 hover:text-emerald-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-emerald-400"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              <span>Reset</span>
-            </button>
-          </div>
-
-          <div className="mt-5 space-y-4">
-            {calculator.inputs.map((field) => {
+  const renderField = (field: InputFieldConfig) => {
               if (field.showWhen?.some((rule) =>
                 ('equals' in rule && inputs[rule.fieldId] !== rule.equals) ||
                 ('notEquals' in rule && inputs[rule.fieldId] === rule.notEquals)
@@ -242,14 +206,14 @@ export default function DynamicCalculator({ slug, initialRates }: DynamicCalcula
                       step={field.step}
                       unit={field.unit}
                       helpText={field.helpText}
+                      autoValue={field.defaultValue === -1 ? -1 : undefined}
                     />
                     {isLive && (
-                      <p className="mt-1 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                        <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-                        Saved / indicative reference
+                      <p className="mt-1 flex items-center gap-1.5 text-sm text-emerald-800 dark:text-emerald-300">
+                        Reference price
                         {rateDates[field.id] && (
                           <span className="font-normal text-slate-500 dark:text-slate-400">
-                            · source date {new Date(rateDates[field.id]).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' })}
+                            from {new Date(rateDates[field.id]).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' })}
                           </span>
                         )}
                       </p>
@@ -263,7 +227,7 @@ export default function DynamicCalculator({ slug, initialRates }: DynamicCalcula
                   <div key={field.id} className="flex flex-col gap-1.5">
                     <label
                       htmlFor={field.id}
-                      className="text-sm font-semibold text-slate-800 dark:text-slate-200"
+                      className="form-label"
                     >
                       {field.label}
                     </label>
@@ -280,7 +244,7 @@ export default function DynamicCalculator({ slug, initialRates }: DynamicCalcula
                       ))}
                     </select>
                     {field.helpText && (
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                      <p className="form-help">
                         {field.helpText}
                       </p>
                     )}
@@ -293,11 +257,11 @@ export default function DynamicCalculator({ slug, initialRates }: DynamicCalcula
                 return (
                   <div
                     key={field.id}
-                    className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 dark:border-slate-800"
+                    className="flex items-center justify-between gap-4 py-1"
                   >
                     <label
                       htmlFor={field.id}
-                      className="cursor-pointer text-sm font-semibold text-slate-800 dark:text-slate-200 flex-1 pr-4"
+                      className="form-label cursor-pointer flex-1"
                     >
                       {field.label}
                     </label>
@@ -333,7 +297,7 @@ export default function DynamicCalculator({ slug, initialRates }: DynamicCalcula
                   <div key={field.id} className="flex flex-col gap-1.5">
                     <label
                       htmlFor={field.id}
-                      className="text-sm font-semibold text-slate-800 dark:text-slate-200"
+                      className="form-label"
                     >
                       {field.label}
                     </label>
@@ -348,13 +312,84 @@ export default function DynamicCalculator({ slug, initialRates }: DynamicCalcula
                 );
               }
 
+              if (field.id === 'courseList') {
+                return <CourseListInput key={field.id} value={String(inputs[field.id] ?? '')} onChange={(value) => handleFieldChange(field.id, value)} />;
+              }
+
+              if (field.type === 'text') {
+                return (
+                  <div key={field.id} className="flex flex-col gap-1.5">
+                    <label htmlFor={field.id} className="form-label">{field.label}</label>
+                    <input
+                      type="text"
+                      id={field.id}
+                      value={inputs[field.id] ?? ''}
+                      placeholder={field.placeholder}
+                      autoComplete="off"
+                      spellCheck={false}
+                      onChange={(e) => handleFieldChange(field.id, e.target.value)}
+                      className="form-input"
+                    />
+                    {field.helpText && <p className="form-help">{field.helpText}</p>}
+                  </div>
+                );
+              }
+
               return null;
-            })}
+  };
+
+  const resultSummaryString = `${results.primaryResult.label}: ${results.primaryResult.value}${
+    results.secondaryResults
+      ? '\n' + results.secondaryResults.map((r) => `${r.label}: ${r.value}`).join('\n')
+      : ''
+  }`;
+
+  return (
+    <div className="space-y-8">
+      {calculator.id === 'remittance-calculator' && (
+        <div className="border-l-4 border-gold-400 pl-4 text-[15px] text-slate-700 dark:text-slate-300" role="status">
+          <p>Choose any listed country and currency. Changing a route clears its old quotes and fees.</p>
+          <p className="mt-1">
+            {remittanceRateStatus === 'loading' ? 'Checking the daily exchange-rate reference…' : remittanceRateStatus === 'ready' ? `Reference available${remittanceReference?.asOf ? ` — source updated ${new Date(remittanceReference.asOf).toLocaleString('en-GB', { timeZone: 'UTC' })} UTC` : ' — same currency'}.` : 'Daily reference unavailable for this pair. Use a current provider quote; any saved reference is labelled in the result.'}
+            {' '}<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" className="underline">Rates by ExchangeRate-API</a>.
+          </p>
+          <p className="mt-1">Fees start at zero. Enter your actual provider charges; references do not guarantee availability, pricing or delivery speed.</p>
+        </div>
+      )}
+      {calculator.category === 'salary' && (
+        <p role="note" className="border-l-4 border-gold-400 pl-4 text-slate-700 dark:text-slate-300">
+          This is an estimate. Provincial allowances and older pay years are provisional, so confirm the figure with your accounts office.
+        </p>
+      )}
+      {/* Interactive Calculator Workspace Grid */}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+        {/* Left Column: Input Form (5 cols on Desktop) */}
+        <div className="print-hide rounded-xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900 lg:col-span-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Your details</h2>
+            <button type="button" onClick={handleReset} className="inline-flex min-h-[44px] items-center gap-1.5 px-1 text-sm font-medium text-slate-600 hover:text-emerald-800 dark:text-slate-300 dark:hover:text-emerald-300">
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              Reset
+            </button>
+          </div>
+
+          <div className="mt-3 space-y-5">
+            {mainFields.map(renderField)}
+            {advancedFields.length > 0 && (
+              <details className="group border-t border-slate-200 pt-4 dark:border-slate-800">
+                <summary className="flex cursor-pointer list-none items-center justify-between py-1 font-semibold text-emerald-800 dark:text-emerald-300">
+                  Match my pay slip
+                  <ChevronDown className="h-5 w-5 transition-transform group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <p className="form-help mt-1">Leave a box on Auto to use the standard figure, or type the amount from your slip.</p>
+                <div className="mt-4 space-y-5">{advancedFields.map(renderField)}</div>
+              </details>
+            )}
           </div>
         </div>
 
         {/* Right Column: Dynamic Results & Visual Breakdowns (7 cols on Desktop) */}
-        <div ref={resultsRef} className="print-area space-y-6 lg:col-span-7 lg:sticky lg:top-24" aria-live="polite" aria-atomic="false">
+        <div ref={resultsRef} className="print-area flex min-w-0 scroll-mt-20 flex-col gap-6 lg:col-span-7 lg:sticky lg:top-24" aria-live="polite" aria-atomic="false">
           <div className="print-brand" aria-hidden="true">
             <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '22px', color: '#065f46' }}>Pak Calc Hub</span>
             <span style={{ fontSize: '11px', color: '#64748b' }}>{SITE_URL.replace(/^https?:\/\//, '')}</span>
@@ -383,37 +418,33 @@ export default function DynamicCalculator({ slug, initialRates }: DynamicCalcula
 
           {/* Amortization Schedule (Loans / Financing) */}
           {results.amortizationSchedule && results.amortizationSchedule.length > 0 && (
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
-              <div className="border-b border-slate-200 bg-slate-50/70 px-5 py-3.5 dark:border-slate-800 dark:bg-slate-800/50">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Year-by-Year Amortization Schedule
-                </h3>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-600 dark:text-slate-300">
-                  <thead className="border-b border-slate-100 bg-slate-50/40 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/30">
+            <div className="card-surface">
+              <h3 className="card-header text-lg font-semibold text-slate-900 dark:text-white">Year by year</h3>
+              <div className="overflow-x-auto px-5 pb-3" tabIndex={0} role="region" aria-label="Year by year schedule">
+                <table className="data-table whitespace-nowrap">
+                  <thead>
                     <tr>
-                      <th className="px-4 py-2.5">Year</th>
-                      <th className="px-4 py-2.5">Annual Payment</th>
-                      <th className="px-4 py-2.5">Principal Paid</th>
-                      <th className="px-4 py-2.5">Mark-up / Profit</th>
-                      <th className="px-4 py-2.5 text-right">Remaining Balance</th>
+                      <th scope="col">Year</th>
+                      <th scope="col">Paid</th>
+                      <th scope="col">Principal</th>
+                      <th scope="col">Mark-up</th>
+                      <th scope="col">Balance left</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody>
                     {results.amortizationSchedule.map((row) => (
-                      <tr key={row.period} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30">
-                        <td className="px-4 py-2.5 font-bold text-slate-900 dark:text-white">
-                          Year {row.period}
+                      <tr key={row.period}>
+                        <td>
+                          {row.period}
                         </td>
-                        <td className="px-4 py-2.5 font-medium">{formatPKR(row.payment)}</td>
-                        <td className="px-4 py-2.5 font-medium text-emerald-800 dark:text-emerald-400">
+                        <td>{formatPKR(row.payment)}</td>
+                        <td>
                           {formatPKR(row.principal)}
                         </td>
-                        <td className="px-4 py-2.5 font-medium text-red-600 dark:text-red-400">
+                        <td>
                           {formatPKR(row.interest)}
                         </td>
-                        <td className="px-4 py-2.5 text-right font-bold text-slate-900 dark:text-white">
+                        <td>
                           {formatPKR(row.balance)}
                         </td>
                       </tr>
@@ -426,12 +457,9 @@ export default function DynamicCalculator({ slug, initialRates }: DynamicCalcula
 
           {/* Legal / Policy Notes */}
           {results.notes && results.notes.length > 0 && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-400 space-y-1">
-              <div className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-200 mb-1">
-                <Info className="h-3.5 w-3.5 text-emerald-800 dark:text-emerald-400" />
-                <span>Notes & Official Reference:</span>
-              </div>
-              <ul className="list-disc pl-4 space-y-1">
+            <div className="text-sm text-slate-600 dark:text-slate-400">
+              <h3 className="mb-1.5 font-semibold text-slate-900 dark:text-slate-200">Good to know</h3>
+              <ul className="list-disc space-y-1.5 pl-5 leading-relaxed">
                 {results.notes.map((n, i) => (
                   <li key={i}>{n}</li>
                 ))}
@@ -445,17 +473,17 @@ export default function DynamicCalculator({ slug, initialRates }: DynamicCalcula
       <button
         type="button"
         onClick={() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-        className="print-hide fixed inset-x-3 bottom-3 z-40 flex items-center justify-between gap-3 rounded-2xl bg-emerald-950 px-4 py-3 text-left text-white shadow-2xl ring-1 ring-white/15 backdrop-blur lg:hidden"
+        className={`print-hide fixed inset-x-3 bottom-3 z-30 items-center justify-between gap-3 rounded-xl bg-emerald-900 px-4 py-3 text-left text-white shadow-lg lg:hidden dark:bg-emerald-800 ${resultVisible ? 'hidden' : 'flex'}`}
         aria-label={`Jump to full result: ${results.primaryResult.label} ${results.primaryResult.value}`}
       >
         <span className="min-w-0">
-          <span className="block truncate text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+          <span className="block truncate text-sm text-emerald-100">
             {results.primaryResult.label}
           </span>
-          <span className="block truncate font-mono text-base font-black tnum">{results.primaryResult.value}</span>
+          <span className="block truncate font-display text-xl font-semibold tnum">{results.primaryResult.value}</span>
         </span>
-        <span className="shrink-0 rounded-lg bg-emerald-500/25 px-2.5 py-1.5 text-[11px] font-bold text-emerald-200">
-          Details ↑
+        <span className="shrink-0 text-sm font-medium text-gold-300">
+          See details
         </span>
       </button>
       {/* spacer so the sticky bar never covers page content on mobile */}

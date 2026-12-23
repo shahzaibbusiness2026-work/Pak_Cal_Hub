@@ -537,7 +537,7 @@ const additionalSources: Array<[string, ToolSourceLink, string]> = [
   ['loan-affordability-calculator', { ...A.sbp }, 'Debt-burden estimate; the lender decides eligibility, approved tenor and pricing.'],
   ['passport-fee-calculator', { name: 'Directorate General of Immigration & Passports', url: 'https://dgip.gov.pk/passport/ordinary-passport.php/1000' }, 'Published MRP and e-passport fee schedules; additional office services and lost-passport charges can apply.'],
   ['driving-licence-fee-calculator', { name: 'Punjab DLIMS official fee structure', url: 'https://dlims.punjab.gov.pk/fee_structure' }, 'Punjab only. Confirm category, renewal fine and receipt in DLIMS.'],
-  ['pta-mobile-tax-calculator', { name: 'PTA DIRBS / FBR' }, 'The official PSID determines exact device tax; no unverified fixed mobile-tax table is quoted.'],
+  ['pta-mobile-tax-calculator', { name: 'PTA DIRBS / FBR', url: 'https://dirbs.pta.gov.pk/drs' }, 'Estimate from the 2026-27 duty bands (SRO 1064(I)/2026). The PSID that DIRBS creates for your IMEI has the exact amount.'],
   ['nadra-fee-calculator', { name: 'NADRA / Pak-ID' }, 'Get the current fee in the official application flow for the selected document and service.'],
   ['duplicate-electricity-bill-checker', { name: 'PITC and the selected electricity supplier' }, 'Reference validation and directions to the official provider portal; this tool does not retrieve private bill records.'],
   ['vehicle-verification-checker', { name: 'Provincial Excise & Taxation / official MTMIS portals' }, 'Verification guidance; the official province portal determines the record.'],

@@ -3,105 +3,99 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-  }
-
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
-    overflow-x: hidden;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01", "ss02";
+    scroll-padding-top: 5rem;
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 antialiased selection:bg-emerald-200 selection:text-emerald-900 dark:bg-slate-950 dark:text-slate-50;
+    @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
     -webkit-tap-highlight-color: transparent;
-    overflow-x: hidden;
+    overflow-x: clip;
     min-height: 100dvh;
-    letter-spacing: -0.011em;
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    font-size: 1rem;
+    line-height: 1.6;
   }
 
-  /* Refined Typography Hierarchy — premium editorial scale */
-  body {
-    font-size: 1.015rem;
-    line-height: 1.65;
-  }
-
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-display), 'Sora', sans-serif;
-    letter-spacing: -0.022em;
+  h1, h2, h3, h4 {
+    font-family: var(--font-display), var(--font-sans), sans-serif;
     text-wrap: balance;
   }
-
-  h1 { line-height: 1.12; }
+  h1 { line-height: 1.08; }
   h2 { line-height: 1.2; }
+  p, li { text-wrap: pretty; }
 
-  p, li, blockquote {
-    text-wrap: pretty;
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-emerald-600 dark:outline-gold-300;
   }
+  ::selection { background: #f7c948; color: #032b15; }
+
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
+  input[type='range'], input[type='checkbox'] { accent-color: #0c5230; }
+  .dark input { color-scheme: dark; }
+  summary::-webkit-details-marker { display: none; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8; }
+  .card-surface { @apply rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900; }
+  .card-header { @apply border-b border-slate-200 px-5 py-3.5 dark:border-slate-800; }
+
+  .form-label { @apply text-[15px] font-semibold leading-snug text-slate-800 dark:text-slate-200; }
+  .form-help { @apply text-sm leading-relaxed text-slate-500 dark:text-slate-400; }
+  .form-input {
+    @apply block min-h-[48px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base font-medium text-slate-900 transition-colors placeholder:font-normal placeholder:text-slate-500 hover:border-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:hover:border-slate-500 dark:focus:border-emerald-400 dark:focus:ring-emerald-400/25;
+  }
+  select.form-input {
+    appearance: none;
+    text-overflow: ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235C6D63' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    padding-right: 2.6rem;
+  }
+
+  .btn-primary { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-emerald-900 px-5 py-2.5 text-base font-semibold text-white transition-colors hover:bg-emerald-700 dark:bg-emerald-300 dark:text-emerald-950 dark:hover:bg-emerald-200; }
+  .btn-secondary { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-[15px] font-semibold text-slate-800 transition-colors hover:border-emerald-700 hover:text-emerald-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-emerald-400 dark:hover:text-emerald-300; }
+  .icon-btn { @apply inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800; }
+  .text-link { @apply font-semibold text-emerald-800 underline decoration-emerald-800/30 underline-offset-4 hover:decoration-emerald-800 dark:text-emerald-300 dark:decoration-emerald-300/40 dark:hover:decoration-emerald-300; }
+
+  .data-table { @apply w-full text-left text-[15px]; }
+  .data-table th { @apply border-b-2 border-slate-300 py-2 pr-4 font-semibold text-slate-900 dark:border-slate-700 dark:text-white; }
+  .data-table td { @apply border-b border-slate-200 py-2.5 pr-4 text-slate-700 dark:border-slate-800 dark:text-slate-300; font-variant-numeric: tabular-nums; }
+
+  /* The result is a tear-off slip: green stub, perforation, then the ledger. */
+  .slip-tear {
+    position: relative;
+    border-top: 2px dashed theme('colors.slate.300');
+    margin: 0 18px;
+  }
+  .slip-tear::before, .slip-tear::after {
+    content: '';
+    position: absolute;
+    top: -11px;
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    background: theme('colors.slate.50');
+  }
+  .slip-tear::before { left: -29px; }
+  .slip-tear::after { right: -29px; }
+  .dark .slip-tear { border-color: theme('colors.slate.700'); }
+  .dark .slip-tear::before, .dark .slip-tear::after { background: theme('colors.slate.950'); }
 }
 
 @layer utilities {
-  @layer components {
-  /* ── Design System: shared surfaces ────────────────────────── */
-  .card-surface {
-    @apply rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900;
-  }
-
-  .card-header {
-    @apply border-b border-slate-200 bg-slate-50/70 px-5 py-3.5 dark:border-slate-800 dark:bg-slate-800/50;
-  }
-
-  /* ── Design System: form controls ──────────────────────────── */
-  .form-label {
-    @apply text-[15px] font-semibold text-slate-800 dark:text-slate-200;
-  }
-
-  .form-help {
-    @apply text-[13px] leading-relaxed text-slate-500 dark:text-slate-400;
-  }
-
-  .form-input {
-    @apply block w-full min-h-[48px] rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base font-medium text-slate-900 shadow-xs transition-all hover:border-slate-400 placeholder:font-normal placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-600/15 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:border-slate-600 dark:disabled:bg-slate-800/60 sm:text-sm;
-  }
-
-  /* ── Design System: buttons ────────────────────────────────── */
-  .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white shadow-xs transition-all hover:bg-emerald-700 active:scale-95 dark:bg-emerald-700 dark:hover:bg-emerald-600 touch-manipulation min-h-[44px];
-  }
-
-  .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-xs transition-all hover:bg-slate-50 hover:text-emerald-800 active:scale-95 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-emerald-400 touch-manipulation min-h-[44px];
-  }
-
-  .btn-icon {
-    @apply inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 shadow-2xs transition-all hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 touch-manipulation;
-  }
-
-  /* ── Design System: badges & section headers ───────────────── */
-  .badge-soft {
-    @apply inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300;
-  }
-
-  .section-heading {
-    @apply text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl;
-  }
-
-  .section-sub {
-    @apply mt-1 text-sm text-slate-600 dark:text-slate-400;
-  }
+  .tnum { font-variant-numeric: tabular-nums lining-nums; }
 }
 
-/* Respect users who prefer reduced motion — WCAG 2.1 */
+.print-brand { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+  html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -109,218 +103,22 @@
   }
 }
 
-/* Financial and Data Tabular Figures */
-  .font-tabular {
-    font-variant-numeric: tabular-nums lining-nums;
-  }
-
-  /* Display Heading Typography */
-  .font-display {
-    font-family: var(--font-sans), 'Plus Jakarta Sans', system-ui, sans-serif;
-    letter-spacing: -0.03em;
-    font-weight: 800;
-  }
-
-  /* Text Balance Utility */
-  .text-balance {
-    text-wrap: balance;
-  }
-
-  /* Text Pretty Utility */
-  .text-pretty {
-    text-wrap: pretty;
-  }
-}
-
-/* Custom Slim Scrollbars */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.4);
-  border-radius: 9999px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.7);
-}
-
-/* Prevent zooming on iOS Safari inputs without reducing desktop readability */
-@media screen and (max-width: 640px) {
-  input[type="number"],
-  input[type="text"],
-  select {
-    font-size: 16px !important;
-  }
-}
-
-/* Print styling for official printable statements */
+/* A printed calculator shows only the brand line and the result. */
 @media print {
-  body {
-    background: white !important;
-    color: black !important;
-  }
-  header, footer, .print\:hidden {
-    display: none !important;
-  }
-  @page {
-    margin: 20mm;
-  }
-}
-
-/* Keyboard focus-visible ring — WCAG 2.1 AA */
-:focus-visible {
-  outline: 2px solid #16a34a;
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-
-/* Smooth color transitions for dark/light mode toggle */
-*, *::before, *::after {
-  transition-property: background-color, border-color, color;
-  transition-duration: 150ms;
-  transition-timing-function: ease;
-}
-
-.no-transition, input, button {
-  transition: none;
-}
-
-button, a, input, select, textarea {
-  transition-property: background-color, border-color, color, opacity, box-shadow, transform;
-  transition-duration: 150ms;
-  transition-timing-function: ease;
-}
-
-@supports (padding-bottom: env(safe-area-inset-bottom)) {
-  footer {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-}
-
-/* ── Senior design polish (Oct 2026) ─────────────────────────────── */
-.tnum { font-variant-numeric: tabular-nums; }
-
-select.form-input {
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.85rem center;
-  padding-right: 2.6rem;
-}
-
-input[type='number']::-webkit-outer-spin-button,
-input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
-
-input[type='range'] { accent-color: #166534; }
-
-:focus-visible {
-  outline: 2px solid rgb(22 101 52 / 0.65);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-::selection { background: #bbf7d0; color: #052e16; }
-
-.card-hover {
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-}
-.card-hover:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px -12px rgb(1 65 28 / 0.22);
-  border-color: rgb(22 101 52 / 0.35);
-}
-
-@keyframes livePulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.82); }
-}
-.live-dot {
-  display: inline-block; width: 8px; height: 8px; border-radius: 9999px;
-  background: #22c55e; box-shadow: 0 0 0 3px rgb(34 197 94 / 0.22);
-  animation: livePulse 1.6s ease-in-out infinite;
-}
-
-/* ── Navbar: blinking Overseas button (new-tools highlight) ─────────────
-   Soft background + ring pulse; the label itself never fades, so the text
-   stays readable while the button blinks for attention. */
-@keyframes navBlink {
-  0%, 100% { background-color: transparent; box-shadow: 0 0 0 0 rgb(16 185 129 / 0); }
-  50% { background-color: #a7f3d0; box-shadow: 0 0 0 4px rgb(16 185 129 / 0.4); }
-}
-@keyframes navBlinkDark {
-  0%, 100% { background-color: transparent; box-shadow: 0 0 0 0 rgb(52 211 153 / 0); }
-  50% { background-color: #064e3b; box-shadow: 0 0 0 4px rgb(52 211 153 / 0.45); }
-}
-.nav-blink { animation: navBlink 1.4s ease-in-out infinite; }
-.dark .nav-blink { animation-name: navBlinkDark; }
-
-
-/* ── Print / Save-as-PDF ───────────────────────────────────────────
-   A printed calculator shows ONLY the brand line and the result —
-   no navigation, forms, buttons, banners or related tools. */
-.print-brand {
-  display: none;
-}
-
-@media print {
-  @page {
-    margin: 14mm;
-  }
-
-  body {
-    background: #fff !important;
-  }
-
-  header,
-  footer,
-  nav,
-  .print-hide {
-    display: none !important;
-  }
-
-  main {
-    padding: 0 !important;
-  }
-
+  @page { margin: 14mm; }
+  body { background: #fff !important; color: #000 !important; }
+  header, footer, nav, .print-hide { display: none !important; }
+  main { padding: 0 !important; }
+  .print-area { position: static !important; width: 100% !important; }
+  .slip-tear::before, .slip-tear::after { display: none; }
   .print-brand {
     display: flex !important;
     align-items: baseline;
     justify-content: space-between;
     gap: 16px;
-    border-bottom: 2px solid #047857;
+    border-bottom: 2px solid #01411c;
     padding-bottom: 10px;
     margin-bottom: 18px;
   }
-
-  .print-area {
-    position: static !important;
-    width: 100% !important;
-  }
-
-  * {
-    box-shadow: none !important;
-    text-shadow: none !important;
-  }
-
-  a {
-    text-decoration: none !important;
-    color: inherit !important;
-  }
+  a { text-decoration: none !important; color: inherit !important; }
 }

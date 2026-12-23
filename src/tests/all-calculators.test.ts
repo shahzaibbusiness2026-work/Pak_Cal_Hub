@@ -1,3 +1,4 @@
+import { getCalculatorBySlug } from '../lib/data/categories';
 /**
  * Comprehensive Enterprise Test Suite for Pakistan Calculation Hub Engines & Data Pipeline
  * Validates Salary, Pension, Tax, Electricity, Fuel, Gold, Currency, Solar, Loan engines AND Live Sync Pipelines
@@ -36,7 +37,6 @@ import {
   calculateDuplicateBillChecker,
   calculateVehicleVerification,
   calculatePropertyTransferCost,
-  calculatePtaMobileTax,
   calculateNadraFeeGuide,
   calculateSalarySlip,
   calculateCssAgeEligibility,
@@ -85,7 +85,7 @@ async function runAllTests() {
   console.log('\n--- 2. Pension & Commutation Engine ---');
   const penAge60 = calculatePension({ government: 'federal', schemeType: 'pre2024', basicPay: 100000, serviceYears: 30, age: 60, commutationPercent: 35 });
   const lumpSum = penAge60.secondaryResults?.find((r) => r.id === 'lumpSum');
-  assert(String(lumpSum?.value).includes('34,87,781'), 'Age 60 commutation lump sum accurate with age-next-birthday factor 11.8632 (Rs. 34,87,781)');
+  assert(String(lumpSum?.value).includes('3,487,781'), 'Age 60 commutation lump sum accurate with age-next-birthday factor 11.8632 (Rs. 3,487,781)');
 
   const penMinFloor = calculatePension({ government: 'federal', schemeType: 'pre2024', basicPay: 15000, serviceYears: 10, age: 60, commutationPercent: 35 });
   assert(String(penMinFloor.primaryResult.value).includes('12,930'), 'Minimum statutory pension floor (Rs. 12,000 on gross, OM No.F.15(1)-Reg.6/2023) enforced');
@@ -101,11 +101,11 @@ async function runAllTests() {
 
   const tax5M27 = calculateTax({ taxYear: '2026-27', incomeType: 'salaried', incomePeriod: 'annual', income: 5000000 });
   const tax5M27Annual = tax5M27.secondaryResults?.find((r) => r.id === 'annualTax');
-  assert(String(tax5M27Annual?.value).includes('8,02,000'), 'TY2027 salaried Rs. 5M annual tax is Rs. 802,000 (Finance Act 2026 8-slab table)');
+  assert(String(tax5M27Annual?.value).includes('802,000'), 'TY2027 salaried Rs. 5M annual tax is Rs. 802,000 (Finance Act 2026 8-slab table)');
 
   const tax5M26 = calculateTax({ taxYear: '2025-26', incomeType: 'salaried', incomePeriod: 'annual', income: 5000000 });
   const tax5M26Annual = tax5M26.secondaryResults?.find((r) => r.id === 'annualTax');
-  assert(String(tax5M26Annual?.value).includes('9,31,000'), 'TY2026 salaried Rs. 5M annual tax is Rs. 931,000 (Finance Act 2025 table)');
+  assert(String(tax5M26Annual?.value).includes('931,000'), 'TY2026 salaried Rs. 5M annual tax is Rs. 931,000 (Finance Act 2025 table)');
 
   // 4. ELECTRICITY BILL ENGINE
   console.log('\n--- 4. Electricity Bill Engine (LESCO / IESCO / K-Electric) ---');
@@ -124,16 +124,16 @@ async function runAllTests() {
   // 6. GOLD RATE ENGINE (UI path is canonical; legacy engine delegates to the same math)
   console.log('\n--- 6. Gold Rate & Jewelry Value Engine ---');
   const goldUi24k = calculateGoldPriceUi({ quantity: 1, unit: 'tola', purity: '24k', goldRate24kPerTola: 242000, makingChargesPerGram: 0 });
-  assert(String(goldUi24k.primaryResult.value).includes('2,42,000'), 'UI path: 1 Tola 24K gold @ Rs. 242,000 = Rs. 2,42,000');
+  assert(String(goldUi24k.primaryResult.value).includes('242,000'), 'UI path: 1 Tola 24K gold @ Rs. 242,000 = Rs. 242,000');
 
   const goldUi22k = calculateGoldPriceUi({ quantity: 1, unit: 'tola', purity: '22k', goldRate24kPerTola: 242000, makingChargesPerGram: 0 });
-  assert(String(goldUi22k.primaryResult.value).includes('2,21,833'), 'UI path: 1 Tola 22K gold = Rs. 242,000 × 22/24');
+  assert(String(goldUi22k.primaryResult.value).includes('221,833'), 'UI path: 1 Tola 22K gold = Rs. 242,000 × 22/24');
 
   const goldUiMasha = calculateGoldPriceUi({ quantity: 12, unit: 'masha', purity: '24k', goldRate24kPerTola: 242000, makingChargesPerGram: 0 });
-  assert(String(goldUiMasha.primaryResult.value).includes('2,42,000'), 'UI path: 12 masha = 1 tola');
+  assert(String(goldUiMasha.primaryResult.value).includes('242,000'), 'UI path: 12 masha = 1 tola');
 
   const goldEngineDelegated = calculateGoldPrice({ weight: 1, weightUnit: 'tola', purity: '24k', baseRate24kPerTola: 242000 });
-  assert(String(goldEngineDelegated.primaryResult.value).includes('2,42,000'), 'Legacy engine (delegated math): 1 Tola 24K = Rs. 2,42,000');
+  assert(String(goldEngineDelegated.primaryResult.value).includes('242,000'), 'Legacy engine (delegated math): 1 Tola 24K = Rs. 242,000');
 
   const goldTolaConstant = goldUi24k.secondaryResults?.find((r) => r.id === 'ratePerGram');
   assert(Boolean(goldTolaConstant), 'UI path exposes per-gram rate (1 tola = 11.6638 g)');
@@ -141,7 +141,7 @@ async function runAllTests() {
   // 7. CURRENCY CONVERTER ENGINE (UI-wired, interbank vs open-market)
   console.log('\n--- 7. Currency Converter Engine ---');
   const usdToPkr = calculateCurrency({ amount: 1000, fromCurrency: 'USD', toCurrency: 'PKR', rateType: 'interbank' });
-  assert(String(usdToPkr.primaryResult.value).includes('2,76,704'), '1000 USD equals Rs. 276,704 (SBP 4 Nov 2026)');
+  assert(String(usdToPkr.primaryResult.value).includes('276,704'), '1000 USD equals Rs. 276,704 (SBP 4 Nov 2026)');
   const usdToPkrOm = calculateCurrency({ amount: 100, fromCurrency: 'USD', toCurrency: 'PKR', rateType: 'openMarket' });
   assert(String(usdToPkrOm.primaryResult.value).includes('27,670'), 'Open-market reference does not invent a retail spread (100 USD = Rs. 27,670)');
 
@@ -260,17 +260,17 @@ async function runAllTests() {
   assert((balochistan.notes || []).some((n) => /under process/i.test(n)), 'Balochistan vehicle verification warns it is under process');
 
   const transfer = calculatePropertyTransferCost({ propertyValue: 18000000, locationType: 'urban', filerStatus: 'filer', role: 'buyer' });
-  assert(String(transfer.primaryResult.value).includes('5,86,000'), 'Punjab transfer buyer 18m urban filer = stamp 360,000 + deed 1,000 + 236K 225,000');
+  assert(String(transfer.primaryResult.value).includes('586,000'), 'Punjab transfer buyer 18m urban filer = stamp 360,000 + deed 1,000 + 236K 225,000');
   const transferSeller = calculatePropertyTransferCost({ propertyValue: 18000000, locationType: 'urban', filerStatus: 'filer', role: 'seller' });
-  assert(String(transferSeller.primaryResult.value).includes('4,95,000'), 'Punjab transfer seller 18m filer 236C 2.75% = Rs 495,000');
+  assert(String(transferSeller.primaryResult.value).includes('495,000'), 'Punjab transfer seller 18m filer 236C 2.75% = Rs 495,000');
 
-  const pta = calculatePtaMobileTax({ registrationRoute: 'passport', deviceValueUsd: 800 });
-  assert(String(pta.primaryResult.value).includes('DIRBS'), 'PTA tool gives exact tax only via DIRBS PSID (no unverified table)');
+  const pta = getCalculatorBySlug('pta-mobile-tax-calculator')!.calculate({ registrationRoute: 'cnic', filerStatus: 'filer', deviceValueUsd: 450, usdPkrRate: 277 });
+  assert(String(pta.primaryResult.value).includes('43,437'), 'PTA CNIC filer $450 = 18% of 124,650 + 12,000 + 4,000 + 5,000');
   const nadra = calculateNadraFeeGuide({ serviceType: 'cnic', priority: 'normal' });
   assert(String(nadra.primaryResult.value).includes('Pak-ID'), 'NADRA tool routes exact fee to Pak-ID (no unverified table)');
 
   const slip = calculateSalarySlip({ employeeName: 'Test', companyName: 'ABC', payMonth: 'Sep 2026', basicSalary: 85000, houseRentAllowance: 38250, conveyanceAllowance: 8000, medicalAllowance: 5000, otherAllowances: 5000, bonusOvertime: 0, incomeTax: 6500, eobi: 0, providentFund: 0, otherDeductions: 0 });
-  assert(String(slip.primaryResult.value).includes('1,34,750'), 'Salary slip net = gross 141,250 - tax 6,500 = Rs 134,750');
+  assert(String(slip.primaryResult.value).includes('134,750'), 'Salary slip net = gross 141,250 - tax 6,500 = Rs 134,750');
 
   const css = calculateCssAgeEligibility({ mode: 'css', birthDate: '1998-08-14', cssExamYear: 2027, cssCategory: 'general' });
   assert(String(css.primaryResult.value).includes('Eligible'), 'CSS 2027 age 28 at 31 Dec 2026 is eligible');
@@ -295,7 +295,7 @@ async function runAllTests() {
   assert(String(breakEvenBad.primaryResult.value).includes('No break-even'), 'Break-even warns when price equals variable cost');
 
   const propertyTax = calculatePropertyTaxUi({ propertyValue: 18000000, isFiler: true, transactionType: 'buy', taxYear: '2026-27' });
-  assert(String(propertyTax.secondaryResults?.find((r) => r.id === 'advanceTax')?.value).includes('2,25,000'), 'Property 236K filer TY2027 = 1.25% (Rs 225,000 on 18m)');
+  assert(String(propertyTax.secondaryResults?.find((r) => r.id === 'advanceTax')?.value).includes('225,000'), 'Property 236K filer TY2027 = 1.25% (Rs 225,000 on 18m)');
 
   const token = calculateTokenTax({ province: 'punjab', engineCapacityCc: 1300, invoiceValue: 4000000, isFiler: true });
   assert(String(token.primaryResult.value).includes('12,000') && /Annual Provincial Token Tax/i.test(String(token.primaryResult.label)), 'Token headline is annual token only (Rs 12,000), not mixed with 231B');

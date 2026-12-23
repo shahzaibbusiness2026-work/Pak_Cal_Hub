@@ -7,8 +7,8 @@ import { CalculatorOutput, BreakdownRow, ChartDataPoint } from '../../types/calc
 export function calculateInvestment(inputs: Record<string, any>): CalculatorOutput {
   const initialPrincipal = safeNumber(inputs.initialPrincipal, 100000); // 1 Lakh initial
   const monthlyDeposit = safeNumber(inputs.monthlyDeposit, 25000); // 25k/mo SIP
-  const annualReturnPct = safeNumber(inputs.annualReturnPct, 15.0); // e.g. 15% mutual funds / PSX
-  const tenureYears = safeNumber(inputs.tenureYears, 10); // 10 years
+  const annualReturnPct = Math.min(Math.max(safeNumber(inputs.annualReturnPct, 15.0), 0), 100); // e.g. 15% mutual funds / PSX
+  const tenureYears = Math.min(Math.max(safeNumber(inputs.tenureYears, 10), 0), 60); // 10 years
 
   const monthlyRate = annualReturnPct / 12 / 100;
   const totalMonths = tenureYears * 12;
@@ -46,7 +46,7 @@ export function calculateInvestment(inputs: Record<string, any>): CalculatorOutp
     secondaryResults: [
       { id: 'invested', label: 'Total Capital Invested', value: formatPKR(totalInvested), type: 'currency' },
       { id: 'gain', label: 'Wealth Generated', value: formatPKR(totalWealthGain), type: 'currency', color: 'success' },
-      { id: 'multiple', label: 'Wealth Multiplier', value: `${(totalFutureValue / totalInvested).toFixed(2)}x`, type: 'text' },
+      { id: 'multiple', label: 'Wealth Multiplier', value: totalInvested > 0 && Number.isFinite(totalFutureValue) ? `${(totalFutureValue / totalInvested).toFixed(2)}x` : 'Too large to show', type: 'text' },
     ],
     breakdown: [
       { label: 'Initial Lump Sum Invested', amount: formatPKR(initialPrincipal) },

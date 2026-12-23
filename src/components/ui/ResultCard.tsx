@@ -2,58 +2,41 @@
 
 import React from 'react';
 import { ResultItem } from '../../types/calculator';
-import { Sparkles } from 'lucide-react';
 
 interface ResultCardProps {
   primary: ResultItem;
   secondaries?: ResultItem[];
 }
 
+const Value = ({ value }: { value: ResultItem['value'] }) => {
+  const text = String(value);
+  if (!/^https?:\/\/\S+$/.test(text)) return <>{text}</>;
+  return <a href={text} target="_blank" rel="noopener noreferrer" className="text-link break-all">{text.replace(/^https?:\/\/(www\.)?/, '')}</a>;
+};
+
+/** Result printed as a tear-off slip: the answer on the stub, the figures below. */
 export default function ResultCard({ primary, secondaries }: ResultCardProps) {
+  const length = String(primary.value).length;
+  const size = length <= 14 ? 'text-5xl sm:text-6xl' : length <= 26 ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl';
   return (
-    <div className="overflow-hidden rounded-2xl border border-emerald-800/30 bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-950 p-6 sm:p-7 text-white shadow-xl shadow-emerald-950/20">
-      {/* Primary Result Banner */}
-      <div className="relative">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-200">
-            {primary.label}
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-[11px] font-bold text-emerald-300 backdrop-blur-sm">
-            <Sparkles className="h-3 w-3 text-emerald-400" />
-            Based on your inputs
-          </span>
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-baseline gap-2">
-          <span className="font-mono font-black tracking-tight text-3xl sm:text-4xl lg:text-5xl text-white drop-shadow-xs break-words max-w-full tabular-nums">
-            {primary.value}
-          </span>
-        </div>
-
-        {primary.subtext && (
-          <p className="mt-2 text-xs sm:text-sm font-medium text-emerald-200/90 leading-relaxed break-words">
-            {primary.subtext}
-          </p>
-        )}
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+      <div className="bg-emerald-900 px-5 pb-6 pt-5 text-white sm:px-7">
+        <p className="font-medium text-emerald-100">{primary.label}</p>
+        <p className={`tnum mt-1 break-words font-display font-bold leading-[1.05] ${size}`}>{primary.value}</p>
+        {primary.subtext && <p className="mt-2.5 text-[15px] leading-snug text-emerald-100">{primary.subtext}</p>}
       </div>
-
-      {/* Secondary Key Metric Cards */}
       {secondaries && secondaries.length > 0 && (
-        <div className="mt-6 sm:mt-7 grid grid-cols-2 gap-2.5 sm:gap-3.5 border-t border-emerald-800/40 pt-5 sm:pt-6 sm:grid-cols-3">
-          {secondaries.map((item) => (
-            <div
-              key={item.id}
-              className="rounded-xl bg-white/5 p-3 sm:p-3.5 backdrop-blur-sm ring-1 ring-white/10 flex flex-col justify-between"
-            >
-              <div className="text-[11px] sm:text-xs font-semibold text-emerald-100 leading-tight">
-                {item.label}
+        <>
+          <div className="slip-tear" aria-hidden="true" />
+          <dl className="px-5 py-3 sm:px-7">
+            {secondaries.map((item) => (
+              <div key={item.id} className="flex flex-wrap items-baseline justify-between gap-x-6 border-b border-slate-100 py-2.5 last:border-0 dark:border-slate-800">
+                <dt className="text-[15px] text-slate-600 dark:text-slate-400">{item.label}</dt>
+                <dd className="tnum min-w-0 break-words text-right font-semibold text-slate-900 dark:text-white"><Value value={item.value} /></dd>
               </div>
-              <div className="mt-1.5 font-mono font-bold text-sm sm:text-lg text-white break-words tabular-nums">
-                {item.value}
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </dl>
+        </>
       )}
     </div>
   );

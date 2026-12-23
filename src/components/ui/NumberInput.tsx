@@ -17,6 +17,8 @@ interface NumberInputProps {
   step?: number;
   unit?: string;
   showWordPreview?: boolean;
+  /** Sentinel meaning "use the calculator's own figure". Shown as an empty box. */
+  autoValue?: number;
 }
 
 export default function NumberInput({
@@ -32,10 +34,12 @@ export default function NumberInput({
   step = 1,
   unit,
   showWordPreview = true,
+  autoValue,
 }: NumberInputProps) {
+  const isAuto = autoValue !== undefined && value === autoValue;
   const isCurrency = type === 'currency';
   const numValue = typeof value === 'number' ? value : parseFloat(String(value).replace(/,/g, '')) || 0;
-  const wordPreview = isCurrency && showWordPreview ? getPKRWordRepresentation(numValue) : '';
+  const wordPreview = isCurrency && showWordPreview && !isAuto ? getPKRWordRepresentation(numValue) : '';
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let rawVal = e.target.value;
@@ -45,7 +49,7 @@ export default function NumberInput({
     }
 
     if (rawVal === '') {
-      onChange('');
+      onChange(autoValue !== undefined ? autoValue : '');
       return;
     }
 
@@ -66,8 +70,8 @@ export default function NumberInput({
   };
 
   const handleStep = (delta: number) => {
-    const current = numValue;
-    const effectiveMin = min !== undefined ? min : 0;
+    const current = isAuto ? 0 : numValue;
+    const effectiveMin = autoValue !== undefined ? 0 : min !== undefined ? min : 0;
     const effectiveMax = max !== undefined ? max : Infinity;
     const nextVal = Math.min(effectiveMax, Math.max(effectiveMin, current + delta));
     onChange(nextVal);
@@ -79,36 +83,36 @@ export default function NumberInput({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between">
-        <label htmlFor={id} className="form-label text-xs sm:text-sm font-bold">
+      <div className="flex items-baseline justify-between gap-3">
+        <label htmlFor={id} className="form-label">
           {label}
         </label>
         {wordPreview && (
-          <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-md">
+          <span className="shrink-0 text-sm text-slate-500 dark:text-slate-400">
             {wordPreview}
           </span>
         )}
       </div>
 
-      <div className="relative flex items-center rounded-xl shadow-xs">
+      <div className="relative flex items-center">
         {isCurrency && (
           <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 z-10">
-            <span className="text-sm font-bold font-mono text-slate-400">Rs.</span>
+            <span className="text-base font-medium text-slate-500">Rs.</span>
           </div>
         )}
 
         <input
           id={id}
           type="number"
-          value={value === 0 && placeholder ? '' : value}
+          value={isAuto || (value === 0 && placeholder) ? '' : value}
           onChange={handleChange}
           onFocus={handleFocus}
           onBlur={handleBlur}
-          placeholder={placeholder || (isCurrency ? '0' : 'Enter amount')}
+          placeholder={autoValue !== undefined ? 'Auto' : placeholder || (isCurrency ? '0' : 'Enter amount')}
           min={min}
           max={max}
           step={step}
-          className={`w-full rounded-xl border border-slate-300 bg-white py-2.5 sm:py-3 text-base sm:text-lg font-bold font-mono tabular-nums text-slate-900 shadow-xs transition-all focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white ${
+          className={`w-full rounded-xl border border-slate-300 bg-white py-2.5 sm:py-3 text-lg font-semibold tabular-nums text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition-colors focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white ${
             isCurrency ? 'pl-11 pr-24' : unit ? 'pl-4 pr-24' : 'px-4 pr-20'
           }`}
         />

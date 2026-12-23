@@ -11,7 +11,7 @@ import type { Metadata } from 'next';
 export const revalidate = 300;
 
 function siteUrl(): string {
-  return process.env.NEXT_PUBLIC_APP_URL || SITE_URL;
+  return SITE_URL;
 }
 
 export async function generateStaticParams() {

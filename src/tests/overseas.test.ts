@@ -2,7 +2,7 @@
  * Overseas Pakistanis toolkit test suite (added 11 Nov 2026).
  * Every figure below is hand-worked from the published rate tables the
  * calculators use — see src/lib/calculators/overseas.ts for sources.
- * Amounts use Pak Calc Hub's South Asian grouping (e.g. Rs. 4,27,900).
+ * Amounts use Pak Calc Hub's South Asian grouping (e.g. Rs. 427,900).
  */
 
 import {
@@ -29,8 +29,8 @@ function runTests() {
   // $900 @ Rs. 277 = Rs. 249,300. Sales tax 25% = 62,325 + RD 17,600 + levy 16,000 = 95,925 passport.
   const pta900 = calculatePtaVisitorTax({ deviceValueUsd: 900, usdPkrRate: 277, registrationRoute: 'passport', filerStatus: 'filer' });
   assert(String(pta900.primaryResult.value).includes('95,925'), `PTA $900 passport = Rs. 95,925: ${pta900.primaryResult.value}`);
-  assert(String(pta900.secondaryResults?.find((r) => r.id === 'cnicFilerTax')?.value).includes('1,07,425'), `PTA $900 CNIC filer = Rs. 1,07,425 (+11,500 income tax)`);
-  assert(String(pta900.secondaryResults?.find((r) => r.id === 'cnicNonFilerTax')?.value).includes('1,18,925'), `PTA $900 CNIC non-filer = Rs. 1,18,925 (+23,000 income tax)`);
+  assert(String(pta900.secondaryResults?.find((r) => r.id === 'cnicFilerTax')?.value).includes('107,425'), `PTA $900 CNIC filer = Rs. 107,425 (+11,500 income tax)`);
+  assert(String(pta900.secondaryResults?.find((r) => r.id === 'cnicNonFilerTax')?.value).includes('118,925'), `PTA $900 CNIC non-filer = Rs. 118,925 (+23,000 income tax)`);
   // $250 @ Rs. 277 = Rs. 69,250. Sales tax 18% = 12,465 + RD 8,800 + levy 1,800 = 23,065 passport.
   const pta250 = calculatePtaVisitorTax({ deviceValueUsd: 250, usdPkrRate: 277, registrationRoute: 'passport', filerStatus: 'filer' });
   assert(String(pta250.primaryResult.value).includes('23,065'), `PTA $250 passport = Rs. 23,065: ${pta250.primaryResult.value}`);
@@ -57,8 +57,8 @@ function runTests() {
   assert(String(npcUsd.secondaryResults?.find((r) => r.id === 'netProfit')?.value).includes('652.50'), 'NPC USD net profit after 10% tax = $652.50');
   // PKR 1,000,000 × 12.75% × 5y = 637,500 gross; tax 63,750; net 573,750; maturity 1,573,750.
   const npcPkr = calculateRdaGuide({ hasNicopPoc: true, hasPakistaniPassport: false, taxResidentAbroad: true, goal: 'npc', currency: 'PKR', tenor: '5y', investmentAmount: 1000000, islamic: false });
-  assert(String(npcPkr.secondaryResults?.find((r) => r.id === 'grossProfit')?.value).includes('6,37,500'), 'NPC PKR 5y gross profit = Rs. 6,37,500');
-  assert(String(npcPkr.secondaryResults?.find((r) => r.id === 'netProfit')?.value).includes('5,73,750'), 'NPC PKR 5y net profit = Rs. 5,73,750');
+  assert(String(npcPkr.secondaryResults?.find((r) => r.id === 'grossProfit')?.value).includes('637,500'), 'NPC PKR 5y gross profit = Rs. 637,500');
+  assert(String(npcPkr.secondaryResults?.find((r) => r.id === 'netProfit')?.value).includes('573,750'), 'NPC PKR 5y net profit = Rs. 573,750');
   const rdaNo = calculateRdaGuide({ hasNicopPoc: false, hasPakistaniPassport: false, taxResidentAbroad: true, goal: 'npc', currency: 'USD', tenor: '12m', investmentAmount: 10000 });
   assert(String(rdaNo.primaryResult.value).includes('Not established'), 'RDA without NICOP/POC/passport = not eligible');
 
@@ -67,8 +67,8 @@ function runTests() {
   // flights 180,000–260,000; Makkah hotels 64,000–80,000; Madinah 49,000–63,000;
   // visa bundle 96,000–130,000; subtotal 389,000–533,000; +10% buffer = 427,900–586,300.
   const umrah = calculateUmrahCost({ adults: 2, children: 0, departureCity: 'khi', season: 'off-peak', nightsMakkah: 8, nightsMadinah: 7, hotelCategory: 'economy', includeMeals: false });
-  assert(String(umrah.primaryResult.value).includes('4,27,900'), `Umrah 2-adult economy low = Rs. 4,27,900: ${umrah.primaryResult.value}`);
-  assert(String(umrah.primaryResult.value).includes('5,86,300'), `Umrah 2-adult economy high = Rs. 5,86,300: ${umrah.primaryResult.value}`);
+  assert(String(umrah.primaryResult.value).includes('427,900'), `Umrah 2-adult economy low = Rs. 427,900: ${umrah.primaryResult.value}`);
+  assert(String(umrah.primaryResult.value).includes('586,300'), `Umrah 2-adult economy high = Rs. 586,300: ${umrah.primaryResult.value}`);
   const umrahHajj = calculateUmrahCost({ adults: 2, children: 0, departureCity: 'khi', season: 'hajj-month', nightsMakkah: 8, nightsMadinah: 7, hotelCategory: 'economy', includeMeals: false });
   assert(String(umrahHajj.primaryResult.value).includes('No Umrah visa'), 'Umrah in Hajj months is blocked, not priced');
 
@@ -76,19 +76,19 @@ function runTests() {
   // Buy: base = max(18,000,000; 15,000,000; 16,000,000) = 18,000,000.
   // Stamp 1% 180,000 + registration 1% 180,000 + 236K filer 1.25% 225,000 = 585,000; all-in 18,585,000.
   const propBuy = calculateOverseasPropertyCost({ province: 'punjab', transactionType: 'buy', declaredPrice: 18000000, fbrValue: 15000000, dcRateValue: 16000000, stampDutyPct: 1, registrationPct: 1, capitalValueTaxPct: 0, isFiler: true, nicopPoc: true, fundsViaRda: true });
-  assert(String(propBuy.primaryResult.value).includes('1,85,85,000'), `Overseas buy all-in = Rs. 1,85,85,000: ${propBuy.primaryResult.value}`);
-  assert(String(propBuy.secondaryResults?.find((r) => r.id === 'buyerCosts')?.value).includes('5,85,000'), 'Overseas buy taxes & fees = Rs. 5,85,000');
+  assert(String(propBuy.primaryResult.value).includes('18,585,000'), `Overseas buy all-in = Rs. 18,585,000: ${propBuy.primaryResult.value}`);
+  assert(String(propBuy.secondaryResults?.find((r) => r.id === 'buyerCosts')?.value).includes('585,000'), 'Overseas buy taxes & fees = Rs. 585,000');
   // Sell: gain 18,000,000 − 12,000,000 = 6,000,000; CGT 15% = 900,000; 236C 2.75% = 495,000; net 16,605,000.
   const propSell = calculateOverseasPropertyCost({ province: 'punjab', transactionType: 'sell', declaredPrice: 18000000, fbrValue: 15000000, dcRateValue: 16000000, stampDutyPct: 1, registrationPct: 1, capitalValueTaxPct: 0, isFiler: true, nicopPoc: true, fundsViaRda: true, purchasePrice: 12000000, cgtRatePct: 15, claimOverseasExemption: false, annualRent: 0, annualPropertyTax: 0, maintenanceAnnual: 0 });
-  assert(String(propSell.primaryResult.value).includes('1,66,05,000'), `Overseas sell net = Rs. 1,66,05,000: ${propSell.primaryResult.value}`);
-  assert(String(propSell.secondaryResults?.find((r) => r.id === 'cgt')?.value).includes('9,00,000'), 'Overseas sell CGT 15% of Rs. 60,00,000 gain = Rs. 9,00,000');
+  assert(String(propSell.primaryResult.value).includes('16,605,000'), `Overseas sell net = Rs. 16,605,000: ${propSell.primaryResult.value}`);
+  assert(String(propSell.secondaryResults?.find((r) => r.id === 'cgt')?.value).includes('900,000'), 'Overseas sell CGT 15% of Rs. 6,000,000 gain = Rs. 900,000');
   // Exemption claimed with NICOP + RDA funding → CGT shown as Rs. 0, with the at-rate figure still visible.
   const propExempt = calculateOverseasPropertyCost({ province: 'punjab', transactionType: 'sell', declaredPrice: 18000000, fbrValue: 15000000, dcRateValue: 16000000, stampDutyPct: 1, registrationPct: 1, capitalValueTaxPct: 0, isFiler: true, nicopPoc: true, fundsViaRda: true, purchasePrice: 12000000, cgtRatePct: 15, claimOverseasExemption: true, annualRent: 0, annualPropertyTax: 0, maintenanceAnnual: 0 });
   assert(String(propExempt.secondaryResults?.find((r) => r.id === 'cgt')?.value).includes('claimed'), 'CGT exemption is labelled claimed, not presented as settled');
-  assert(String(propExempt.primaryResult.value).includes('1,75,05,000'), `Exempt sell net = Rs. 1,75,05,000 (only 236C deducted): ${propExempt.primaryResult.value}`);
+  assert(String(propExempt.primaryResult.value).includes('17,505,000'), `Exempt sell net = Rs. 17,505,000 (only 236C deducted): ${propExempt.primaryResult.value}`);
   // Exemption ticked but funds NOT via RDA → full CGT still charged.
   const propNoExempt = calculateOverseasPropertyCost({ province: 'punjab', transactionType: 'sell', declaredPrice: 18000000, fbrValue: 15000000, dcRateValue: 16000000, stampDutyPct: 1, registrationPct: 1, capitalValueTaxPct: 0, isFiler: true, nicopPoc: true, fundsViaRda: false, purchasePrice: 12000000, cgtRatePct: 15, claimOverseasExemption: true, annualRent: 0, annualPropertyTax: 0, maintenanceAnnual: 0 });
-  assert(String(propNoExempt.secondaryResults?.find((r) => r.id === 'cgt')?.value).includes('9,00,000'), 'Exemption without RDA funding does not zero the CGT');
+  assert(String(propNoExempt.secondaryResults?.find((r) => r.id === 'cgt')?.value).includes('900,000'), 'Exemption without RDA funding does not zero the CGT');
 }
 
 runTests();

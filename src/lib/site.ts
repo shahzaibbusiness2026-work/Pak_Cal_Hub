@@ -3,12 +3,25 @@
  * All canonical URLs, OpenGraph URLs, JSON-LD `url` fields, sitemap and robots
  * entries must derive from SITE_URL — never hardcode a domain in a page.
  */
-export const SITE_URL = (
-  process.env.NEXT_PUBLIC_APP_URL || 'https://pak-cal-hub.vercel.app'
-).replace(/\/$/, '');
+const DEFAULT_SITE_URL = 'https://pak-cal-hub.vercel.app';
+
+/** A blank or malformed setting must never break the build, so fall back instead. */
+export function resolveSiteUrl(value: string | undefined): string {
+  const raw = (value || '').trim();
+  if (!raw) return DEFAULT_SITE_URL;
+  try {
+    return new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`).origin;
+  } catch {
+    return DEFAULT_SITE_URL;
+  }
+}
+
+export const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_APP_URL);
 
 export const SITE_NAME = 'Pak Calc Hub';
 export const SITE_FULL_NAME = 'Pakistan Calculator Hub';
+
+export const SHARE_IMAGE = '/opengraph-image';
 
 /** Build an absolute canonical URL from a site-relative path. */
 export function canonicalUrl(path: string): string {
@@ -33,11 +46,13 @@ export function pageMetadata(path: string, title: string, description: string) {
       url,
       title: `${title} | ${SITE_NAME}`,
       description,
+      images: [SHARE_IMAGE],
     },
     twitter: {
       card: 'summary_large_image' as const,
       title: `${title} | ${SITE_NAME}`,
       description,
+      images: [SHARE_IMAGE],
     },
   };
 }
