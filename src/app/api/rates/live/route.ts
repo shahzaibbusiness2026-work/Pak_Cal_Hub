@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getMarketRates } from '../../../../lib/db/dataProvider';
 import { buildLiveRatesResponse, LiveRatesOverlay } from '../../../../lib/sync/live/liveRatesPayload';
 import { fetchLiveFx, FX_CODES } from '../../../../lib/sync/live/fxLive';
-import { fetchLiveMetals } from '../../../../lib/sync/live/metalLive';
+import { fetchLiveMetals, recentBaseline } from '../../../../lib/sync/live/metalLive';
 import { fetchLiveFuel } from '../../../../lib/sync/live/fuelLive';
 import { getSiteSettings } from '../../../../lib/cms/settings';
 import { parseRateOverrides } from '../../../../lib/cms/overrides';
@@ -22,8 +22,8 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   try {
     const rates = await getMarketRates();
-    const storedGold = rates.find((r) => r.key === 'gold_24k_tola')?.value;
-    const storedSilver = rates.find((r) => r.key === 'silver_tola')?.value;
+    const storedGold = recentBaseline(rates.find((r) => r.key === 'gold_24k_tola'));
+    const storedSilver = recentBaseline(rates.find((r) => r.key === 'silver_tola'));
 
     const [fxRes, metalsRes, fuelRes] = await Promise.allSettled([
       fetchLiveFx(),

@@ -1,6 +1,6 @@
 import { prisma, isDatabaseConnected } from '../db/prisma';
 import { SyncServiceResult, SyncItemChange, SyncOptions } from './types';
-import { fetchLiveMetals, LiveMetalResult } from './live/metalLive';
+import { fetchLiveMetals, LiveMetalResult, recentBaseline } from './live/metalLive';
 
 /**
  * Bullion rate sync — LIVE pipeline with validated fallback.
@@ -18,14 +18,14 @@ import { fetchLiveMetals, LiveMetalResult } from './live/metalLive';
  * is left untouched, the failure is recorded in SyncLog, and previously
  * stored (or manually verified constant) values keep serving.
  */
-export const GOLD_VERIFIED_ON = '2026-11-05';
+export const GOLD_VERIFIED_ON = '2026-12-22';
 
 export const LATEST_FEED_GOLD = [
-  { key: 'gold_24k_tola', label: 'Gold 24K (per Tola)', value: 435636, unit: 'PKR / Tola (11.66g)', source: 'All Pakistan Sarafa Gems and Jewellers Association — manually verified' },
-  { key: 'gold_22k_tola', label: 'Gold 22K (per Tola)', value: 399333, unit: 'PKR / Tola', source: 'Sarafa Market Benchmark — derived from 24K' },
-  { key: 'gold_21k_tola', label: 'Gold 21K (per Tola)', value: 381182, unit: 'PKR / Tola', source: 'Sarafa Market Benchmark — derived from 24K' },
-  { key: 'gold_18k_tola', label: 'Gold 18K (per Tola)', value: 326727, unit: 'PKR / Tola', source: 'Sarafa Market Benchmark — derived from 24K' },
-  { key: 'silver_tola', label: 'Silver (per Tola)', value: 5763, unit: 'PKR / Tola', source: 'Sarafa Market Benchmark — manually verified' },
+  { key: 'gold_24k_tola', label: 'Gold 24K (per Tola)', value: 381636, unit: 'PKR / Tola (11.66g)', source: 'All Pakistan Sarafa Gems and Jewellers Association — manually verified' },
+  { key: 'gold_22k_tola', label: 'Gold 22K (per Tola)', value: 349833, unit: 'PKR / Tola', source: 'Sarafa Market Benchmark — derived from 24K' },
+  { key: 'gold_21k_tola', label: 'Gold 21K (per Tola)', value: 333932, unit: 'PKR / Tola', source: 'Sarafa Market Benchmark — derived from 24K' },
+  { key: 'gold_18k_tola', label: 'Gold 18K (per Tola)', value: 286227, unit: 'PKR / Tola', source: 'Sarafa Market Benchmark — derived from 24K' },
+  { key: 'silver_tola', label: 'Silver (per Tola)', value: 4605, unit: 'PKR / Tola', source: 'Sarafa Market Benchmark — manually verified' },
 ];
 
 interface PublishItem {
@@ -70,8 +70,8 @@ export async function syncGoldRates(options: SyncOptions = {}): Promise<SyncServ
     let liveError: string | null = null;
     try {
       live = await fetchLiveMetals(
-        storedGold?.value,
-        storedSilver?.value
+        recentBaseline(storedGold),
+        recentBaseline(storedSilver)
       );
     } catch (err) {
       liveError = err instanceof Error ? err.message : String(err);
