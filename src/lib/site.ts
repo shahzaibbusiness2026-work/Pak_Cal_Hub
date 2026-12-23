@@ -20,6 +20,12 @@ export const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_APP_URL);
 
 export const SITE_NAME = 'Pak Calc Hub';
 export const SITE_FULL_NAME = 'Pakistan Calculator Hub';
+export const SITE_AUTHOR = 'Shah Zaib';
+/** Public contact address. Change it here and every page follows. */
+export const CONTACT_EMAIL = 'shahzaibbussiness@gmail.com';
+
+/** Structured data for the person behind the site. */
+export const authorSchema = () => ({ '@type': 'Person', name: SITE_AUTHOR, url: canonicalUrl('/about') });
 
 export const SHARE_IMAGE = '/opengraph-image';
 

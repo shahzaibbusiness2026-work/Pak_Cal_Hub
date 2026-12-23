@@ -83,7 +83,7 @@ export function postJsonLd(post: Post, siteUrl: string): Record<string, any> {
     url,
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     ...(image ? { image: [absoluteUrl(siteUrl, image)] } : {}),
-    author: { '@type': 'Organization', name: post.author_name || 'Pak Calc Hub' },
+    author: { '@type': post.author_name && post.author_name !== 'Pak Calc Hub' ? 'Person' : 'Organization', name: post.author_name || 'Pak Calc Hub' },
     publisher: {
       '@type': 'Organization',
       name: 'Pak Calc Hub',

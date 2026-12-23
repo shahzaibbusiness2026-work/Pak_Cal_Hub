@@ -5,7 +5,7 @@ import ThemeRegistry from '../components/ui/ThemeRegistry';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import Analytics from '../components/ui/Analytics';
-import { SITE_URL, SITE_NAME, SITE_FULL_NAME } from '../lib/site';
+import { authorSchema, SITE_AUTHOR, SITE_URL, SITE_NAME, SITE_FULL_NAME } from '../lib/site';
 import { getSiteSettings } from '../lib/cms/settings';
 import { Megaphone } from 'lucide-react';
 
@@ -28,6 +28,7 @@ export const metadata: Metadata = {
   },
   description:
     'Free Pakistan calculators for income tax, BPS salary, pension, electricity bills, MDCAT aggregate, zakat and land area, with sources and dates shown.',
+  authors: [{ name: SITE_AUTHOR }],
   openGraph: { type: 'website', siteName: SITE_FULL_NAME, locale: 'en_PK' },
   twitter: { card: 'summary_large_image' },
   // No canonical here: child pages would inherit it and point at the homepage.
@@ -52,6 +53,7 @@ export default async function RootLayout({
     description:
       'Free calculators for Pakistan: salary, tax, electricity bills, solar, zakat, pension and more.',
     inLanguage: 'en-PK',
+    author: authorSchema(),
   };
   return (
     <html lang="en-PK" suppressHydrationWarning className={`${sansFont.variable} ${displayFont.variable}`}>

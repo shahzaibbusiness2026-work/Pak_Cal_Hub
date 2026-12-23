@@ -1,12 +1,13 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { ALL_CALCULATORS, getCalculatorBySlug, getCategoryById } from '../../../lib/data/categories-meta';
 import { formatVerifiedDate, getToolSource } from '../../../lib/data/tool-sources';
 import { applyToolOverride, isToolDisabled, parseToolOverrides } from '../../../lib/cms/overrides';
 import { getSiteSettings } from '../../../lib/cms/settings';
 import { loadFuelPrices } from '../../../lib/fuel-prices';
-import { canonicalUrl, pageMetadata, SITE_NAME, SITE_URL } from '../../../lib/site';
+import { authorSchema, canonicalUrl, pageMetadata, SITE_AUTHOR, SITE_NAME, SITE_URL } from '../../../lib/site';
 import DynamicCalculator from '../../../components/calculators/DynamicCalculator';
 import Breadcrumb from '../../../components/ui/Breadcrumb';
 import DataSource from '../../../components/ui/DataSource';
@@ -63,6 +64,7 @@ export default async function CalculatorPage({ params }: CalculatorPageProps) {
       applicationCategory: 'UtilitiesApplication',
       operatingSystem: 'All',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'PKR' },
+      author: authorSchema(),
       publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
     },
     ...(calculator.faqs?.length
@@ -82,7 +84,7 @@ export default async function CalculatorPage({ params }: CalculatorPageProps) {
       <header className="mb-8 mt-5 max-w-3xl">
         <h1 className="text-4xl font-bold text-slate-900 dark:text-white sm:text-5xl">{calculator.title}</h1>
         <p className="print-hide mt-3 text-lg text-slate-700 dark:text-slate-300">{calculator.description}</p>
-        {source && <p className="print-hide mt-2 text-[15px] text-slate-500 dark:text-slate-400">Checked on {formatVerifiedDate(source.ratesVerifiedOn)}</p>}
+        {source && <p className="print-hide mt-2 text-[15px] text-slate-500 dark:text-slate-400">By <Link href="/about" className="underline underline-offset-2 hover:text-emerald-800 dark:hover:text-emerald-300">{SITE_AUTHOR}</Link>. Checked on {formatVerifiedDate(source.ratesVerifiedOn)}.</p>}
       </header>
 
       {disabled ? (
